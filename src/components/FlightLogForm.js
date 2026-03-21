@@ -124,7 +124,8 @@ const FlightLogForm = () => {
 
             // Use the full API URL for better emoji support
             const encodedMessage = encodeURIComponent(waMessage);
-            window.open(`https://api.whatsapp.com/send?text=${encodedMessage}`, '_blank');
+            // window.open(`https://api.whatsapp.com/send?text=${encodedMessage}`, '_blank'); // pop up gets blocked
+            window.location.href = `https://api.whatsapp.com/send?text=${encodedMessage}`;
 
             // --- RESET FORM ---
             setError(null);
