@@ -13,7 +13,7 @@ const History = () => {
 
   useEffect(() => {
     const fetchFlightLogs = async () => {
-      const response = await fetch('https://pilot-portal-backend.onrender.com/api/user/signup', {
+      const response = await fetch('https://pilot-portal-backend.onrender.com/api/flight-logs', {
         headers: {
           'Authorization': `Bearer ${user.token}`
         }
