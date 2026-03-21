@@ -92,7 +92,7 @@ const FlightLogForm = () => {
             description
         };
     try{
-        const response = await fetch('https://pilot-portal-backend.onrender.com/api/user/signup', {
+        const response = await fetch('https://pilot-portal-backend.onrender.com/api/flight-logs', {
             method: 'POST',
             body: JSON.stringify(flightlogs),
             headers: {
