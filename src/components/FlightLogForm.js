@@ -110,9 +110,9 @@ const FlightLogForm = () => {
         else {
         // --- WHATSAPP MESSAGE FORMAT ---
             const waMessage = //`\u2708\uFE0F *New Flight Log Report*\n\n` +
-                `*Pilot:* ${pilot}\n` +
                 `*Flight Number:* ${flightNumber}\n` +
                 `*Flight Status:* ${flightStatus}\n` +
+                `*Pilot:* ${pilot}\n` +
                 `*Co-Pilot:* ${coPilot || 'N/A'}\n` +
                 `*Flight Duration:* ${min}m ${sec}s\n` +
                 `*Battery Number:* ${batteryNumber}\n` +
