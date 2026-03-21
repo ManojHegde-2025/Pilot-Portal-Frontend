@@ -28,6 +28,9 @@ const FlightLogForm = () => {
     const windUnitList = ["m/s", "km/h"];
 
     // --- State Management ---
+    // const [flightNumber, setFlightNumber] = useState('');
+    const [formType, setFormType] = useState('Brief');
+    const [members, setMembers] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [aircraftCategory, setAircraftCategory] = useState('Fixed-Wing');
     const [pilot, setPilot] = useState('');
@@ -70,6 +73,49 @@ const FlightLogForm = () => {
             setError('user must be logged in!')
             return
         }
+        if (formType === 'Brief') {
+        const briefData = { pilot, flightNumber, description, members };
+
+        const response = await fetch('https://pilot-portal-backend.onrender.com/api/brief', {
+        // const response = await fetch('/api/brief', {
+            method: 'POST',
+            body: JSON.stringify(briefData),
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${user.token}`
+            }
+        });
+        const json = await response.json();
+
+        if (!response.ok) {
+            setError(json.error);
+        }
+        if (response.ok) {
+                // Reset fields
+                setFlightNumber('');
+                setMembers('');
+                setDescription('');
+                setPilot('');
+                setError(null);
+
+                // --- WHATSAPP GENERATOR FOR BRIEF ---
+                const dateString = new Date().toLocaleDateString('en-GB', { 
+                    day: 'numeric', month: 'long', year: 'numeric' 
+                });
+                
+                const briefWaMessage = `*${dateString} Brief*\n` +
+                    `*Pre flight description.*\n`+
+                    `*Pilot :* ${pilot}\n`+
+                    `*Check the wind direction*\n`+
+                    `*Check the controls of the plane*\n`+
+                    `*Flight ${flightNumber}:* ${description}\n`+
+                    `*Members:* ${members}`;
+
+                const encodedMessage = encodeURIComponent(briefWaMessage);
+                window.location.href = `https://api.whatsapp.com/send?text=${encodedMessage}`;
+            }
+            return; // Stop the function here so it doesn't run the Post-Flight code
+        }
 
         setIsLoading(true); // 1. Start loading at the beginning
         setError('');       // Clear any old errors
@@ -93,6 +139,7 @@ const FlightLogForm = () => {
         };
     try{
         const response = await fetch('https://pilot-portal-backend.onrender.com/api/flight-logs', {
+        // const response = await fetch('/api/flight-logs', {
             method: 'POST',
             body: JSON.stringify(flightlogs),
             headers: {
@@ -156,31 +203,67 @@ const FlightLogForm = () => {
 
   return (
     <form className='create' onSubmit={handleSubmit}>
-        <h3>Add a New Flight Log</h3>
+        {/* <h3>Add a New Flight Log</h3> */}
 
+        <h3>Add a New Record :</h3>
+
+        {/* THE TOGGLE DROPDOWN */}
+        <label>Select Form Type :</label>
+        <select 
+            value={formType}
+            onChange={(e) => setFormType(e.target.value)}
+            className='form-select'
+        >
+            <option value="Brief">Pre-Flight Brief</option>
+            <option value="Post-Flight">Post-Flight Log (Includes Battery & Wind)</option>
+        </select>
+
+        {/* brief form */}
+        {formType === 'Brief' && (
+        <>
+            <label>Pilot Name :</label>
+            <select className="form-select" value={pilot} onChange={(e) => setPilot(e.target.value)} required>
+                <option value="" disabled>Select a Pilot</option>
+                {pilotList.map((name) => (<option key={name} value={name}>{name}</option>))}
+            </select>
+
+            <label>Flight Number :</label>
+            <input className="form-input" type="number" onChange={(e) => setFlightNumber(e.target.value)} value={flightNumber} placeholder="Ex: 42" required/>
+
+            <label>Flight Description :</label>
+            <textarea className="form-textarea" onChange={(e) => setDescription(e.target.value)} value={description} placeholder='Description...' />
+
+            <label>Members Present :</label>
+            <textarea className="form-textarea" onChange={(e) => setMembers(e.target.value)} value={members} placeholder='Members...'/>
+        </>
+    )}
+
+        {/* Post flight log */}
+        {formType === 'Post-Flight' && (
+        <>
+        
         <div className="form-group">
-            <label>Aircraft Category:</label>
+            <label>Aircraft Category :</label>
             <select className="form-select" value={aircraftCategory} onChange={(e) => setAircraftCategory(e.target.value)}>
                 <option value="Fixed-Wing">Fixed-Wing (Plane)</option>
                 <option value="Multirotor">Multirotor (Drone)</option>
             </select>
         </div>
 
-        {/* Flight Number and Status now stacked vertically */}
         <div className="form-group">
-            <label>Flight Number:</label>
+            <label>Flight Number :</label>
             <input className="form-input" type="number" value={flightNumber} onChange={(e) => setFlightNumber(e.target.value)} placeholder="Ex: 42" required />
         </div>
 
         <div className="form-group">
-            <label>Flight Status:</label>
+            <label>Flight Status :</label>
             <select className="form-select" value={flightStatus} onChange={(e) => setFlightStatus(e.target.value)}>
                 {flightStatusList.map((status) => (<option key={status} value={status}>{status}</option>))}
             </select>
         </div>
 
         <div className="form-group">
-            <label>Pilot Name:</label>
+            <label>Pilot Name :</label>
             <select className="form-select" value={pilot} onChange={(e) => setPilot(e.target.value)} required>
                 <option value="" disabled>Select a Pilot</option>
                 {pilotList.map((name) => (<option key={name} value={name}>{name}</option>))}
@@ -188,12 +271,12 @@ const FlightLogForm = () => {
         </div>
 
         <div className="form-group">
-            <label>Co-Pilot Name:</label>
+            <label>Co-Pilot Name :</label>
             <input className="form-input" type="text" value={coPilot} onChange={(e) => setCoPilot(e.target.value)} placeholder="Enter Co-Pilot name" />
         </div>
         
         <div className="form-group">
-            <label>Time (Min & Sec):</label>
+            <label>Time (Min & Sec) :</label>
             <div style={{ display: 'flex', gap: '10px' }}>
                 <input className="form-input" type="number" value={min} onChange={(e) => setMin(e.target.value)} placeholder='Min' required />
                 <input className="form-input" type="number" value={sec} onChange={(e) => setSec(e.target.value)} placeholder='Sec' required />
@@ -201,7 +284,7 @@ const FlightLogForm = () => {
         </div>
 
         <div className="form-group">
-            <label>Battery Number:</label>
+            <label>Battery Number :</label>
             <select className="form-select" value={batteryNumber} onChange={(e) => setBatteryNumber(e.target.value)} required>
                 <option value="" disabled>Select Battery</option>
                 {batteryList.map((id) => (<option key={id} value={id}>{id}</option>))}
@@ -213,11 +296,11 @@ const FlightLogForm = () => {
         {/* Voltage Row: Stacks on mobile via CSS */}
         <div className="form-row">
             <div className="form-group">
-                <label>TakeOff Voltage:</label>
+                <label>TakeOff Voltage :</label>
                 <input className="form-input" type="number" step="0.01" value={takeOffVoltage} onChange={(e) => setTakeOffVoltage(e.target.value)} placeholder='e.g. 12.6' required />
             </div>
             <div className="form-group">
-                <label>Landing Voltage:</label>
+                <label>Landing Voltage :</label>
                 <input className="form-input" type="number" step="0.01" value={landingVoltage} onChange={(e) => setLandingVoltage(e.target.value)} placeholder='e.g. 11.1' required />
             </div>
         </div>
@@ -225,7 +308,7 @@ const FlightLogForm = () => {
         {/* Wind Container: Redesigned for Vertical Stacking */}
         <div className="wind-container">
             <div className="form-group">
-                <label>Wind Speed:</label>
+                <label>Wind Speed :</label>
                 <div className="wind-speed-input-group">
                     <input 
                         className="form-input" 
@@ -253,7 +336,7 @@ const FlightLogForm = () => {
             </label>
 
             <div className="form-group" style={{ marginBottom: '0px' }}>
-                <label>Wind Direction:</label>
+                <label>Wind Direction :</label>
                 <select 
                     className="form-select" 
                     value={windDirection} 
@@ -272,12 +355,16 @@ const FlightLogForm = () => {
         </div>
 
         <div className="form-group">
-            <label>Description:</label>
+            <label>Description :</label>
             <textarea className="form-textarea" rows="3" value={description} onChange={(e) => setDescription(e.target.value)} placeholder='description...' />
         </div>
+ 
+        </>
+    )}
 
+        
         <button className="btn" type="submit" disabled={isLoading}>
-            {isLoading ? 'Uploading...' : 'Add Flight Log'}
+            {isLoading ? 'Uploading...' : (formType === 'Brief' ? 'Send Pre-Flight Brief' : 'Add Post-Flight Log')}
         </button>
         {error && <div className='error'>{error}</div>}
     </form>
