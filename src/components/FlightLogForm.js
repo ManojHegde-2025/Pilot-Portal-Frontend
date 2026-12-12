@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useFlightLogsContext } from '../hooks/UseFlightLogsContext';
 import { useAuthContext } from '../hooks/useAuthContext';
 import { useToast } from '../context/ToastContext';
+import { API_BASE_URL } from '../utils/api';
 
 const FlightLogForm = () => {
   const { dispatch } = useFlightLogsContext();
@@ -111,7 +112,7 @@ const FlightLogForm = () => {
       const briefData = { pilot, flightNumber, description, members };
 
       try {
-        const response = await fetch('https://pilot-portal-backend.onrender.com/api/brief', {
+        const response = await fetch(`${API_BASE_URL}/api/brief`, {
           method: 'POST',
           body: JSON.stringify(briefData),
           headers: {
@@ -190,7 +191,7 @@ const FlightLogForm = () => {
     };
 
     try {
-      const response = await fetch('https://pilot-portal-backend.onrender.com/api/flight-logs', {
+      const response = await fetch(`${API_BASE_URL}/api/flight-logs`, {
         method: 'POST',
         body: JSON.stringify(flightlogs),
         headers: {

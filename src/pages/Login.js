@@ -1,11 +1,14 @@
 import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { useLogin } from "../hooks/useLogin";
 import PasswordField from "../components/PasswordField";
 
 const Login = () => {
+  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const { login, isLoading, error } = useLogin();
+  const resetSuccessMessage = location.state?.passwordResetSuccess || '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,6 +32,12 @@ const Login = () => {
         <h3>Login</h3>
         <p className="form-subtitle">Access your AeroClub NITTE Pilot Portal account.</p>
 
+        {resetSuccessMessage && (
+          <div className="auth-success-banner" role="status">
+            {resetSuccessMessage}
+          </div>
+        )}
+
         <div className="form-group">
           <label htmlFor="login-email">Email:</label>
           <input
@@ -49,6 +58,12 @@ const Login = () => {
           placeholder="Enter your password"
           autoComplete="current-password"
         />
+
+        <div className="auth-forgot-row">
+          <Link to="/forgot-password" className="auth-forgot-link">
+            Forgot Password?
+          </Link>
+        </div>
 
         <button
           disabled={isLoading}

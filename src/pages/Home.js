@@ -78,7 +78,9 @@ const Home = () => {
   const totalCount = flightLogs.length;
 
   const pilotDisplayName =
-    user?.name || (user?.email ? user.email.split('@')[0] : 'Pilot');
+    user && typeof user.name === 'string' && user.name.trim()
+      ? user.name.trim()
+      : 'Pilot';
 
   return (
     <div className="dashboard-page page-animate">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuthContext } from "./useAuthContext";
 import { useToast } from "../context/ToastContext";
+import { API_BASE_URL } from "../utils/api";
 
 export const useSignup = () => {
   const [error, setError] = useState(null);
@@ -13,7 +14,7 @@ export const useSignup = () => {
     setError(null);
 
     try {
-      const response = await fetch('https://pilot-portal-backend.onrender.com/api/user/signup', {
+      const response = await fetch(`${API_BASE_URL}/api/user/signup`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ name, email, password, inviteCode }),

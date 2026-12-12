@@ -3,6 +3,7 @@ import { useFlightLogsContext } from '../hooks/UseFlightLogsContext';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useAuthContext } from '../hooks/useAuthContext';
 import { useToast } from '../context/ToastContext';
+import { API_BASE_URL } from '../utils/api';
 import { EditIcon } from './Icons';
 import StatusBadge from './StatusBadge';
 import Modal from './Modal';
@@ -58,7 +59,7 @@ const FlightLogDetails = ({ flightlogs }) => {
 
     try {
       const response = await fetch(
-        'https://pilot-portal-backend.onrender.com/api/flight-logs/' + flightlogs._id,
+        `${API_BASE_URL}/api/flight-logs/${flightlogs._id}`,
         {
           method: 'PATCH',
           headers: {

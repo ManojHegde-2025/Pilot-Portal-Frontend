@@ -63,11 +63,11 @@ const Navbar = () => {
     closeProfile();
   };
 
-  const displayName = user
-    ? user.name || (user.email ? user.email.split("@")[0] : "Pilot")
-    : "";
-  const initials = displayName
-    ? displayName
+  const registeredName =
+    user && typeof user.name === "string" ? user.name.trim() : "";
+  const displayName = user ? registeredName || "Pilot" : "";
+  const initials = registeredName
+    ? registeredName
         .split(/\s+/)
         .filter(Boolean)
         .slice(0, 2)
@@ -88,7 +88,7 @@ const Navbar = () => {
             </span>
             <span className="brand-text">
               <span className="brand-title">Pilot Portal</span>
-              <span className="brand-club">AEROCLUB NITTE</span>
+              {/* <span className="brand-club">AEROCLUB NITTE</span> */}
             </span>
           </Link>
 
@@ -145,7 +145,7 @@ const Navbar = () => {
                   aria-hidden={!isProfileOpen}
                 >
                   <div className="profile-dropdown-header">
-                    {user.name && <div className="profile-dropdown-name">{user.name}</div>}
+                    {registeredName && <div className="profile-dropdown-name">{registeredName}</div>}
                     {user.email && <div className="profile-dropdown-email">{user.email}</div>}
                   </div>
 
@@ -305,7 +305,7 @@ const Navbar = () => {
         {user && (
           <div className="mobile-drawer-footer">
             <div style={{ padding: "2px 4px" }}>
-              {user.name && <div className="profile-dropdown-name">{user.name}</div>}
+              {registeredName && <div className="profile-dropdown-name">{registeredName}</div>}
               {user.email && <div className="profile-dropdown-email">{user.email}</div>}
             </div>
             <button
