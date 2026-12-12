@@ -2,6 +2,8 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthContext } from '../hooks/useAuthContext';
 import { useToast } from '../context/ToastContext';
+import { API_BASE_URL } from '../utils/api';
+import { FLIGHT_STATUS_OPTIONS } from '../utils/flightFilters';
 import StatCard from '../components/StatCard';
 import {
   TelemetryPulseIcon,
@@ -12,7 +14,17 @@ import {
   AvionicsIcon,
   CrashAlertIcon,
   FlightFormIcon,
+  ArrowRightIcon,
 } from '../components/Icons';
+
+const ICON_BY_KEY = {
+  safe: <SafeFlightIcon size={16} />,
+  reparable: <RepairIcon size={16} />,
+  propBroke: <PropIcon size={16} />,
+  fuselage: <AirframeIcon size={16} />,
+  avionics: <AvionicsIcon size={16} />,
+  crash: <CrashAlertIcon size={16} />,
+};
 
 const Home = () => {
   const { user } = useAuthContext();
@@ -28,7 +40,7 @@ const Home = () => {
       setError(null);
 
       try {
-        const response = await fetch('https://pilot-portal-backend.onrender.com/api/flight-logs', {
+        const response = await fetch(`${API_BASE_URL}/api/flight-logs`, {
           headers: { Authorization: `Bearer ${user.token}` },
           signal,
         });
@@ -58,70 +70,15 @@ const Home = () => {
   }, [fetchLogs]);
 
   // --- CALCULATE ALL SEVEN EXISTING STATISTICS ---
-  const stats = {
-    total: flightLogs.length,
-    safe: flightLogs.filter((log) => log.flightStatus === 'Safe flight \u2705').length,
-    reparable: flightLogs.filter(
-      (log) => log.flightStatus === 'Flight with damage(reparable) \u274E'
-    ).length,
-    propBroke: flightLogs.filter(
-      (log) => log.flightStatus === 'Safe landing but Prop broke \u2714\uFE0F'
-    ).length,
-    fuselage: flightLogs.filter(
-      (log) => log.flightStatus === 'fuselage or wing with prop broke \uD83D\uDEAB'
-    ).length,
-    avionics: flightLogs.filter((log) => log.flightStatus === 'avionics damage \u203C\uFE0F')
-      .length,
-    crash: flightLogs.filter((log) => log.flightStatus === 'Crash \u274C').length,
-  };
+  const countsByKey = FLIGHT_STATUS_OPTIONS.reduce((acc, option) => {
+    acc[option.key] = flightLogs.filter((log) => log.flightStatus === option.value).length;
+    return acc;
+  }, {});
+
+  const totalCount = flightLogs.length;
 
   const pilotDisplayName =
     user?.name || (user?.email ? user.email.split('@')[0] : 'Pilot');
-
-  const outcomeCards = [
-    {
-      key: 'safe',
-      label: 'Safe Flights \u2705',
-      count: stats.safe,
-      tone: 'safe',
-      icon: <SafeFlightIcon size={16} />,
-    },
-    {
-      key: 'reparable',
-      label: 'Flight With Damage (Repairable) \u274E',
-      count: stats.reparable,
-      tone: 'info',
-      icon: <RepairIcon size={16} />,
-    },
-    {
-      key: 'propBroke',
-      label: 'Safe Landing but Prop Broke \u2714\uFE0F',
-      count: stats.propBroke,
-      tone: 'warn',
-      icon: <PropIcon size={16} />,
-    },
-    {
-      key: 'fuselage',
-      label: 'Fuselage/Wing With Prop Broke \uD83D\uDEAB',
-      count: stats.fuselage,
-      tone: 'orange',
-      icon: <AirframeIcon size={16} />,
-    },
-    {
-      key: 'avionics',
-      label: 'Avionics Damage \u203C\uFE0F',
-      count: stats.avionics,
-      tone: 'orange',
-      icon: <AvionicsIcon size={16} />,
-    },
-    {
-      key: 'crash',
-      label: 'Crashes \u274C',
-      count: stats.crash,
-      tone: 'danger',
-      icon: <CrashAlertIcon size={16} />,
-    },
-  ];
 
   return (
     <div className="dashboard-page page-animate">
@@ -152,10 +109,14 @@ const Home = () => {
         </div>
       )}
 
-      {/* Asymmetric 7-Statistic Grid */}
+      {/* Asymmetric 7-Statistic Grid (All Cards Clickable) */}
       <section className="dashboard-asymmetric-grid" aria-label="Flight Statistics">
-        {/* Focal Card: Total Flights */}
-        <article className="focal-total-card">
+        {/* Focal Card: Total Flights -> Complete History */}
+        <Link
+          to="/history"
+          className="focal-total-card stat-card-clickable"
+          aria-label={`View Total Flights (${totalCount}) in Flight History`}
+        >
           <div className="focal-card-top">
             <span className="focal-kicker">AEROCLUB NITTE</span>
             <span className="focal-icon-wrap">
@@ -164,16 +125,20 @@ const Home = () => {
           </div>
 
           <div className="focal-number-block">
-            <p className="focal-stat-number">{isLoading ? '—' : stats.total}</p>
+            <p className="focal-stat-number">{isLoading ? '—' : totalCount}</p>
             <h2 className="focal-stat-title">Total Flights</h2>
           </div>
 
-          <div className="focal-card-foot">
-            All recorded club sorties
+          <div className="focal-card-foot focal-card-foot-link">
+            <span>All recorded club sorties</span>
+            <span className="card-nav-hint" aria-hidden="true">
+              <span>View all</span>
+              <ArrowRightIcon size={13} />
+            </span>
           </div>
-        </article>
+        </Link>
 
-        {/* Six Supporting Outcome Statistics */}
+        {/* Six Supporting Outcome Statistics -> Filtered History */}
         <div className="stats-six-grid">
           {isLoading
             ? Array.from({ length: 6 }).map((_, idx) => (
@@ -184,13 +149,14 @@ const Home = () => {
                   aria-hidden="true"
                 />
               ))
-            : outcomeCards.map((card) => (
+            : FLIGHT_STATUS_OPTIONS.map((option) => (
                 <StatCard
-                  key={card.key}
-                  label={card.label}
-                  count={card.count}
-                  tone={card.tone}
-                  icon={card.icon}
+                  key={option.key}
+                  label={option.label}
+                  count={countsByKey[option.key] || 0}
+                  tone={option.tone}
+                  icon={ICON_BY_KEY[option.key]}
+                  to={`/history?status=${encodeURIComponent(option.value)}`}
                 />
               ))}
         </div>
