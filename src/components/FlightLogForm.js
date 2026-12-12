@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useFlightLogsContext } from '../hooks/UseFlightLogsContext';
 import { useAuthContext } from '../hooks/useAuthContext';
+import { useToast } from '../context/ToastContext';
 
 const FlightLogForm = () => {
   const { dispatch } = useFlightLogsContext();
   const { user } = useAuthContext();
+  const { showToast } = useToast();
 
   // --- Configuration Lists ---
   const pilotList = [
@@ -97,11 +99,15 @@ const FlightLogForm = () => {
     e.preventDefault();
 
     if (!user) {
-      setError('user must be logged in!');
+      const msg = 'user must be logged in!';
+      setError(msg);
+      showToast({ type: 'error', title: 'Authentication Required', message: msg });
       return;
     }
 
     if (formType === 'Brief') {
+      setIsLoading(true);
+      setError('');
       const briefData = { pilot, flightNumber, description, members };
 
       try {
@@ -116,37 +122,49 @@ const FlightLogForm = () => {
         const json = await response.json();
 
         if (!response.ok) {
-          setError(json.error);
+          const msg = json.error || 'Could not submit Pre-Flight Brief.';
+          setError(msg);
           setEmptyFields(json.emptyFields || []);
+          setIsLoading(false);
+          showToast({ type: 'error', title: 'Brief Submission Failed', message: msg });
+          return;
         }
-        if (response.ok) {
-          setFlightNumber('');
-          setMembers('');
-          setDescription('');
-          setPilot('');
-          setError(null);
-          setEmptyFields([]);
 
-          const dateString = new Date().toLocaleDateString('en-GB', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          });
+        setFlightNumber('');
+        setMembers('');
+        setDescription('');
+        setPilot('');
+        setError(null);
+        setEmptyFields([]);
+        setIsLoading(false);
+        showToast({
+          type: 'success',
+          title: 'Pre-Flight Brief Saved',
+          message: 'Opening WhatsApp to share brief...',
+        });
 
-          const briefWaMessage =
-            `*${dateString} Brief*\n` +
-            `*Pre flight description.*\n` +
-            `*Pilot :* ${pilot}\n` +
-            `*Check the wind direction*\n` +
-            `*Check the controls of the plane*\n` +
-            `*Flight ${flightNumber}:* ${description}\n` +
-            `*Members:* ${members}`;
+        const dateString = new Date().toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        });
 
-          const encodedMessage = encodeURIComponent(briefWaMessage);
-          window.location.href = `https://api.whatsapp.com/send?text=${encodedMessage}`;
-        }
+        const briefWaMessage =
+          `*${dateString} Brief*\n` +
+          `*Pre flight description.*\n` +
+          `*Pilot :* ${pilot}\n` +
+          `*Check the wind direction*\n` +
+          `*Check the controls of the plane*\n` +
+          `*Flight ${flightNumber}:* ${description}\n` +
+          `*Members:* ${members}`;
+
+        const encodedMessage = encodeURIComponent(briefWaMessage);
+        window.location.href = `https://api.whatsapp.com/send?text=${encodedMessage}`;
       } catch {
-        setError('Could not connect to the server.');
+        const msg = 'Could not connect to the server.';
+        setError(msg);
+        setIsLoading(false);
+        showToast({ type: 'error', title: 'Network Error', message: msg });
       }
       return;
     }
@@ -183,10 +201,18 @@ const FlightLogForm = () => {
       const json = await response.json();
 
       if (!response.ok) {
-        setError(json.error);
+        const msg = json.error || 'Could not submit Flight Log.';
+        setError(msg);
         setEmptyFields(json.emptyFields || []);
         setIsLoading(false);
+        showToast({ type: 'error', title: 'Flight Log Failed', message: msg });
       } else {
+        showToast({
+          type: 'success',
+          title: 'Flight Log Saved',
+          message: `Sortie #${flightNumber} logged. Opening WhatsApp...`,
+        });
+
         const waMessage =
           `*Flight Number:* ${flightNumber}\n` +
           `*Flight Status:* ${flightStatus}\n` +
@@ -224,16 +250,23 @@ const FlightLogForm = () => {
         dispatch({ type: 'CREATE_FLIGHTLOG', payload: json });
       }
     } catch {
-      setError('Could not connect to the server.');
+      const msg = 'Could not connect to the server.';
+      setError(msg);
       setIsLoading(false);
+      showToast({ type: 'error', title: 'Network Error', message: msg });
     }
   };
 
   return (
-    <div className="form-wrapper">
+    <div className="form-wrapper page-animate">
       <div className="page-intro">
-        <span className="eyebrow-caption">Flight Operations</span>
-        <h2>Add a New Record</h2>
+        <span className="eyebrow-caption">
+          <span className="eyebrow-dot" aria-hidden="true" />
+          Flight Operations
+        </span>
+        <h2>
+          Add a New <span className="heading-accent">Record</span>
+        </h2>
         <p>Submit a Pre-Flight Brief or Post-Flight Log to sync records and share on WhatsApp.</p>
       </div>
 
@@ -544,13 +577,16 @@ const FlightLogForm = () => {
           disabled={isLoading}
           style={{ width: '100%', padding: '11px 20px' }}
         >
-          {isLoading
-            ? 'Uploading...'
-            : formType === 'Brief'
-            ? 'Send Pre-Flight Brief'
-            : 'Add Post-Flight Log'}
+          {isLoading && <span className="btn-spinner" aria-hidden="true" />}
+          <span>
+            {isLoading
+              ? 'Uploading...'
+              : formType === 'Brief'
+              ? 'Send Pre-Flight Brief'
+              : 'Add Post-Flight Log'}
+          </span>
         </button>
-        {error && <div className="error">{error}</div>}
+        {error && <div className="error" role="alert">{error}</div>}
       </form>
     </div>
   );

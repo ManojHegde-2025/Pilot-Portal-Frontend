@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useSignup } from "../hooks/useSignup";
+import PasswordField from "../components/PasswordField";
 
 const Signup = () => {
   const [name, setName] = useState('');
@@ -14,9 +15,15 @@ const Signup = () => {
   };
 
   return (
-    <div className="auth-page-wrap">
+    <div className="auth-page-wrap page-animate">
       <div className="auth-club-header">
-        <span className="eyebrow-caption">AEROCLUB NITTE</span>
+        <span className="eyebrow-caption">
+          <span className="eyebrow-dot" aria-hidden="true" />
+          AEROCLUB NITTE
+        </span>
+        <h2 className="auth-club-title">
+          Pilot <span className="heading-accent">Portal</span>
+        </h2>
         <p className="club-motto">We not only navigate skies, we also navigate dreams</p>
       </div>
 
@@ -25,8 +32,9 @@ const Signup = () => {
         <p className="form-subtitle">Register as an AeroClub NITTE pilot.</p>
 
         <div className="form-group">
-          <label>Pilot Name:</label>
+          <label htmlFor="signup-name">Pilot Name:</label>
           <input
+            id="signup-name"
             type="text"
             onChange={(e) => setName(e.target.value)}
             value={name}
@@ -36,8 +44,9 @@ const Signup = () => {
         </div>
 
         <div className="form-group">
-          <label>Email:</label>
+          <label htmlFor="signup-email">Email:</label>
           <input
+            id="signup-email"
             type="email"
             onChange={(e) => setEmail(e.target.value)}
             value={email}
@@ -46,20 +55,19 @@ const Signup = () => {
           />
         </div>
 
-        <div className="form-group">
-          <label>Password:</label>
-          <input
-            type="password"
-            onChange={(e) => setPassword(e.target.value)}
-            value={password}
-            placeholder="Strong password"
-            autoComplete="new-password"
-          />
-        </div>
+        <PasswordField
+          id="signup-password"
+          label="Password:"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Strong password"
+          autoComplete="new-password"
+        />
 
         <div className="form-group">
-          <label>Club Invite Code:</label>
+          <label htmlFor="signup-invite">Club Invite Code:</label>
           <input
+            id="signup-invite"
             type="password"
             onChange={(e) => setInviteCode(e.target.value)}
             value={inviteCode}
@@ -73,9 +81,10 @@ const Signup = () => {
           className="btn-pill-primary"
           style={{ width: '100%', padding: '11px 20px' }}
         >
-          {isLoading ? 'Creating account...' : 'Sign Up'}
+          {isLoading && <span className="btn-spinner" aria-hidden="true" />}
+          <span>{isLoading ? 'Creating account...' : 'Sign Up'}</span>
         </button>
-        {error && <div className="error">{error}</div>}
+        {error && <div className="error" role="alert">{error}</div>}
       </form>
     </div>
   );

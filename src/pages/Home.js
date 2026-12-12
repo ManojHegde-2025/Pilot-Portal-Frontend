@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuthContext } from '../hooks/useAuthContext';
+import { useToast } from '../context/ToastContext';
 import StatCard from '../components/StatCard';
 import {
   TelemetryPulseIcon,
@@ -9,10 +11,12 @@ import {
   AirframeIcon,
   AvionicsIcon,
   CrashAlertIcon,
+  FlightFormIcon,
 } from '../components/Icons';
 
 const Home = () => {
   const { user } = useAuthContext();
+  const { showToast } = useToast();
   const [flightLogs, setFlightLogs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -36,13 +40,15 @@ const Home = () => {
         setFlightLogs(Array.isArray(json) ? json : []);
       } catch (err) {
         if (err.name !== 'AbortError') {
-          setError(err.message || 'Could not connect to the server.');
+          const msg = err.message || 'Could not connect to the server.';
+          setError(msg);
+          showToast({ type: 'error', title: 'Dashboard Sync Failed', message: msg });
         }
       } finally {
         setIsLoading(false);
       }
     },
-    [user]
+    [user, showToast]
   );
 
   useEffect(() => {
@@ -118,13 +124,16 @@ const Home = () => {
   ];
 
   return (
-    <div className="dashboard-page">
+    <div className="dashboard-page page-animate">
       {user && (
         <header className="welcome-header">
           <span className="eyebrow-caption">
+            <span className="eyebrow-dot" aria-hidden="true" />
             Welcome to Pilot Portal &middot; {pilotDisplayName}
           </span>
-          <h1 className="dashboard-heading">Dashboard</h1>
+          <h1 className="dashboard-heading">
+            Operations <span className="heading-accent">Dashboard</span>
+          </h1>
           <p className="club-motto">
             We not only navigate skies, we also navigate dreams
           </p>
@@ -133,7 +142,10 @@ const Home = () => {
 
       {error && (
         <div className="alert-banner" role="alert">
-          <span>{error}</span>
+          <div className="alert-banner-msg">
+            <CrashAlertIcon size={17} />
+            <span>{error}</span>
+          </div>
           <button type="button" className="btn-pill-ghost" onClick={() => fetchLogs()}>
             Retry
           </button>
@@ -168,7 +180,7 @@ const Home = () => {
                 <div
                   key={idx}
                   className="skeleton-card"
-                  style={{ minHeight: 136 }}
+                  style={{ minHeight: 142 }}
                   aria-hidden="true"
                 />
               ))
@@ -183,6 +195,21 @@ const Home = () => {
               ))}
         </div>
       </section>
+
+      {!isLoading && !error && flightLogs.length === 0 && (
+        <div className="empty-state-box">
+          <span className="empty-state-icon">
+            <FlightFormIcon size={18} />
+          </span>
+          <h3 className="empty-state-title">No Flight Records Yet</h3>
+          <p className="empty-state-desc">
+            Your dashboard statistics will update automatically once your first sortie is logged.
+          </p>
+          <Link to="/form" className="btn-pill-primary">
+            Log First Flight
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

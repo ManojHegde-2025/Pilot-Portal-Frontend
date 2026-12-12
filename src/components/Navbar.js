@@ -1,34 +1,66 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useLogout } from "../hooks/useLogout";
 import { useAuthContext } from "../hooks/useAuthContext";
-import { AeroLogo, MenuIcon, CloseIcon, LogoutIcon } from "./Icons";
+import {
+  AeroLogo,
+  MenuIcon,
+  CloseIcon,
+  LogoutIcon,
+  ChevronDownIcon,
+  UserIcon,
+} from "./Icons";
 
 const Navbar = () => {
   const { logout } = useLogout();
   const { user } = useAuthContext();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const profileRef = useRef(null);
   const location = useLocation();
 
-  const toggleMenu = () => setIsMenuOpen((prev) => !prev);
+  const toggleMenu = () => {
+    setIsProfileOpen(false);
+    setIsMenuOpen((prev) => !prev);
+  };
   const closeMenu = () => setIsMenuOpen(false);
+
+  const toggleProfile = () => {
+    setIsMenuOpen(false);
+    setIsProfileOpen((prev) => !prev);
+  };
+  const closeProfile = () => setIsProfileOpen(false);
 
   useEffect(() => {
     setIsMenuOpen(false);
+    setIsProfileOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
-    if (!isMenuOpen) return;
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") setIsMenuOpen(false);
+      if (e.key === "Escape") {
+        setIsMenuOpen(false);
+        setIsProfileOpen(false);
+      }
     };
+    const handleClickOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setIsProfileOpen(false);
+      }
+    };
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isMenuOpen]);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const handleLogout = () => {
     logout();
     closeMenu();
+    closeProfile();
   };
 
   const displayName = user
@@ -83,26 +115,62 @@ const Navbar = () => {
             </nav>
           )}
 
-          <div className="desktop-nav-actions">
+          <div className="nav-right-controls">
             {user ? (
-              <>
-                <div className="user-pill" title={user.email || displayName}>
+              <div className="profile-menu-wrap" ref={profileRef}>
+                <button
+                  type="button"
+                  className="profile-trigger"
+                  onClick={toggleProfile}
+                  aria-haspopup="menu"
+                  aria-expanded={isProfileOpen}
+                  aria-label="Open pilot profile menu"
+                >
                   <span className="user-pill-avatar" aria-hidden="true">
                     {initials}
                   </span>
                   <span className="user-pill-name">{displayName}</span>
-                </div>
-                <button
-                  type="button"
-                  className="btn-pill-ghost btn-pill-danger-ghost"
-                  onClick={handleLogout}
-                >
-                  <LogoutIcon size={15} />
-                  <span>Logout</span>
+                  <span
+                    className={`profile-chevron ${isProfileOpen ? "open" : ""}`}
+                    aria-hidden="true"
+                  >
+                    <ChevronDownIcon size={14} />
+                  </span>
                 </button>
-              </>
+
+                {isProfileOpen && (
+                  <div className="profile-dropdown" role="menu" aria-label="Account Menu">
+                    <div className="profile-dropdown-header">
+                      {user.name && <div className="profile-dropdown-name">{user.name}</div>}
+                      {user.email && <div className="profile-dropdown-email">{user.email}</div>}
+                    </div>
+
+                    <NavLink
+                      to="/account"
+                      role="menuitem"
+                      onClick={closeProfile}
+                      className={({ isActive }) =>
+                        `profile-dropdown-item ${isActive ? "active" : ""}`
+                      }
+                    >
+                      <UserIcon size={15} />
+                      <span>My Account</span>
+                    </NavLink>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="profile-dropdown-item danger"
+                      onClick={handleLogout}
+                    >
+                      <LogoutIcon size={15} />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
-              <>
+              <div className="desktop-auth-links">
                 <Link
                   to="/login"
                   className={
@@ -119,19 +187,19 @@ const Navbar = () => {
                 >
                   Sign Up
                 </Link>
-              </>
+              </div>
             )}
-          </div>
 
-          <button
-            type="button"
-            className="hamburger-btn"
-            onClick={toggleMenu}
-            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={isMenuOpen}
-          >
-            {isMenuOpen ? <CloseIcon size={19} /> : <MenuIcon size={19} />}
-          </button>
+            <button
+              type="button"
+              className="hamburger-btn"
+              onClick={toggleMenu}
+              aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={isMenuOpen}
+            >
+              {isMenuOpen ? <CloseIcon size={19} /> : <MenuIcon size={19} />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -195,6 +263,15 @@ const Navbar = () => {
               >
                 History
               </NavLink>
+              <NavLink
+                to="/account"
+                onClick={closeMenu}
+                className={({ isActive }) =>
+                  `mobile-drawer-link ${isActive ? "active" : ""}`
+                }
+              >
+                My Account
+              </NavLink>
             </>
           ) : (
             <>
@@ -222,13 +299,9 @@ const Navbar = () => {
 
         {user && (
           <div className="mobile-drawer-footer">
-            <div className="user-pill" style={{ maxWidth: "100%", padding: "6px 12px 6px 6px" }}>
-              <span className="user-pill-avatar" aria-hidden="true">
-                {initials}
-              </span>
-              <span className="user-pill-name">
-                {displayName} {user.email ? `(${user.email})` : ""}
-              </span>
+            <div style={{ padding: "2px 4px" }}>
+              {user.name && <div className="profile-dropdown-name">{user.name}</div>}
+              {user.email && <div className="profile-dropdown-email">{user.email}</div>}
             </div>
             <button
               type="button"

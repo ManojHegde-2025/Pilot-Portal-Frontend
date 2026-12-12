@@ -1,80 +1,80 @@
 /* ==========================================================================
-   AEROCLUB NITTE — PILOT PORTAL DESIGN SYSTEM
-   Aurora AI-Inspired Dark Obsidian & Electric Blue Theme
+   AEROCLUB NITTE — PILOT PORTAL DESIGN SYSTEM (UPDATE 2)
+   Charcoal Black + Electric Blue Aviation Operations Theme
    ========================================================================== */
 
 :root {
   /* Core Surfaces */
-  --bg-main: #05070b;
-  --bg-secondary: #080b12;
-  --bg-card: #090d16;
-  --bg-elevated: #0d111c;
-  --bg-elevated-hover: #121827;
-  --bg-input: #080b12;
+  --bg-main: #08090d;
+  --bg-secondary: #0c111b;
+  --bg-card: #101827;
+  --bg-elevated: #121d30;
+  --bg-elevated-hover: #17263f;
+  --bg-input: #0a0f1a;
 
-  /* Brand & Electric-Blue Accents */
-  --blue-primary: #3b66f5;
-  --blue-grad-start: #4070ff;
-  --blue-grad-end: #2952e3;
-  --blue-secondary: #5b8def;
+  /* Electric-Blue Brand & Gradient Accents */
+  --blue-primary: #4070ff;
+  --blue-gradient: #2952e3;
   --blue-highlight: #60a5fa;
-  --blue-glow: rgba(59, 102, 245, 0.3);
-  --blue-soft: rgba(59, 102, 245, 0.12);
+  --blue-soft: rgba(64, 112, 255, 0.14);
+  --blue-glow: rgba(64, 112, 255, 0.32);
 
   /* Text Hierarchy */
   --text-primary: #f8fafc;
-  --text-secondary: #8e97a8;
-  --text-muted: #636e82;
+  --text-secondary: #94a3b8;
+  --text-muted: #6b7280;
 
-  /* Borders (Dashed Card Frames & Solid Insets) */
-  --border-dashed: #1e2638;
-  --border-dashed-focal: #2e4374;
-  --border-solid: #1c2438;
-  --border-solid-hover: #2a3754;
+  /* Borders */
+  --border-default: #253b60;
+  --border-subtle: rgba(37, 59, 96, 0.58);
+  --border-focus: #60a5fa;
 
   /* Semantic Status Colours */
   --status-safe: #22c55e;
   --status-safe-bg: rgba(34, 197, 94, 0.12);
-  --status-safe-border: rgba(34, 197, 94, 0.28);
+  --status-safe-border: rgba(34, 197, 94, 0.32);
 
-  --status-info: #5b8def;
-  --status-info-bg: rgba(91, 141, 239, 0.12);
-  --status-info-border: rgba(91, 141, 239, 0.28);
+  --status-info: #60a5fa;
+  --status-info-bg: rgba(96, 165, 250, 0.12);
+  --status-info-border: rgba(96, 165, 250, 0.32);
 
   --status-warn: #f59e0b;
   --status-warn-bg: rgba(245, 158, 11, 0.12);
-  --status-warn-border: rgba(245, 158, 11, 0.3);
+  --status-warn-border: rgba(245, 158, 11, 0.32);
 
   --status-orange: #f97316;
   --status-orange-bg: rgba(249, 115, 22, 0.12);
-  --status-orange-border: rgba(249, 115, 22, 0.3);
+  --status-orange-border: rgba(249, 115, 22, 0.32);
 
   --status-danger: #ef4444;
   --status-danger-bg: rgba(239, 68, 68, 0.12);
-  --status-danger-border: rgba(239, 68, 68, 0.3);
+  --status-danger-border: rgba(239, 68, 68, 0.34);
 
   /* Legacy Variable Aliases */
   --primary: var(--blue-primary);
   --error: var(--status-danger);
   --bg: var(--bg-main);
-  --txt: var(--blue-secondary);
-  --sec: var(--blue-highlight);
+  --txt: var(--blue-highlight);
+  --sec: var(--blue-primary);
 
   /* Typography */
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Layout & Geometry */
-  --nav-height: 64px;
+  /* Layout & Radii */
+  --nav-height: 66px;
   --nav-height-mobile: 60px;
   --container-max: 1200px;
   --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
   --radius-pill: 9999px;
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --transition-fast: 160ms var(--ease-out);
-  --transition-med: 240ms var(--ease-out);
+  /* Shadows & Transitions */
+  --shadow-card: 0 10px 30px rgba(2, 5, 12, 0.45);
+  --shadow-card-hover: 0 14px 36px rgba(41, 82, 227, 0.14);
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 160ms var(--ease-smooth);
+  --transition-med: 220ms var(--ease-smooth);
 }

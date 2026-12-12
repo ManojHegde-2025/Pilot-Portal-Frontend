@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useFlightLogsContext } from '../hooks/UseFlightLogsContext';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useAuthContext } from '../hooks/useAuthContext';
+import { useToast } from '../context/ToastContext';
 import { EditIcon } from './Icons';
 import StatusBadge from './StatusBadge';
 import Modal from './Modal';
@@ -9,6 +10,7 @@ import Modal from './Modal';
 const FlightLogDetails = ({ flightlogs }) => {
   const { dispatch } = useFlightLogsContext();
   const { user } = useAuthContext();
+  const { showToast } = useToast();
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -72,11 +74,20 @@ const FlightLogDetails = ({ flightlogs }) => {
       if (response.ok) {
         dispatch({ type: 'UPDATE_FLIGHTLOG', payload: json });
         setIsEditing(false);
+        showToast({
+          type: 'success',
+          title: 'Flight Log Updated',
+          message: `Sortie #${flightlogs.flightNumber} changes saved.`,
+        });
       } else {
-        setEditError(json.error || 'Failed to save changes.');
+        const msg = json.error || 'Failed to save changes.';
+        setEditError(msg);
+        showToast({ type: 'error', title: 'Update Failed', message: msg });
       }
     } catch {
-      setEditError('Could not connect to server.');
+      const msg = 'Could not connect to server.';
+      setEditError(msg);
+      showToast({ type: 'error', title: 'Network Error', message: msg });
     } finally {
       setIsSaving(false);
     }
@@ -257,7 +268,7 @@ const FlightLogDetails = ({ flightlogs }) => {
             />
           </div>
 
-          {editError && <div className="error">{editError}</div>}
+          {editError && <div className="error" role="alert">{editError}</div>}
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
             <button
@@ -268,7 +279,8 @@ const FlightLogDetails = ({ flightlogs }) => {
               Cancel
             </button>
             <button className="btn-pill-primary" type="submit" disabled={isSaving}>
-              {isSaving ? 'Saving...' : 'Save Changes'}
+              {isSaving && <span className="btn-spinner" aria-hidden="true" />}
+              <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
             </button>
           </div>
         </form>

@@ -1,21 +1,24 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { format } from 'date-fns';
 
 import FlightLogDetails from "../components/FlightLogDetails";
 import { useFlightLogsContext } from "../hooks/UseFlightLogsContext";
 import { useAuthContext } from "../hooks/useAuthContext";
-import { SearchIcon } from "../components/Icons";
+import { useToast } from "../context/ToastContext";
+import { SearchIcon, CrashAlertIcon, HistoryIcon } from "../components/Icons";
 
 const History = () => {
   const { flightLogs, dispatch } = useFlightLogsContext();
   const { user } = useAuthContext();
+  const { showToast } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const fetchFlightLogs = async () => {
+  const fetchFlightLogs = useCallback(
+    async (signal) => {
+      if (!user) return;
       setIsLoading(true);
       setError(null);
       try {
@@ -23,29 +26,35 @@ const History = () => {
           headers: {
             'Authorization': `Bearer ${user.token}`
           },
-          signal: controller.signal
+          signal
         });
         const json = await response.json();
 
         if (response.ok) {
           dispatch({ type: 'SET_FLIGHTLOGS', payload: json });
         } else {
-          setError(json.error || "Failed to fetch flight logs");
+          const msg = json.error || "Failed to fetch flight logs";
+          setError(msg);
+          showToast({ type: 'error', title: 'History Load Failed', message: msg });
         }
       } catch (err) {
         if (err.name !== 'AbortError') {
-          setError("Could not connect to the flight history service.");
+          const msg = "Could not connect to the flight history service.";
+          setError(msg);
+          showToast({ type: 'error', title: 'Network Error', message: msg });
         }
       } finally {
         setIsLoading(false);
       }
-    };
+    },
+    [dispatch, user, showToast]
+  );
 
-    if (user) {
-      fetchFlightLogs();
-    }
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchFlightLogs(controller.signal);
     return () => controller.abort();
-  }, [dispatch, user]);
+  }, [fetchFlightLogs]);
 
   const filteredLogs = flightLogs
     ? flightLogs.filter((log) => {
@@ -68,10 +77,15 @@ const History = () => {
   }, {});
 
   return (
-    <div className="history-page">
+    <div className="history-page page-animate">
       <div className="page-intro">
-        <span className="eyebrow-caption">Flight Archive</span>
-        <h2>Flight History</h2>
+        <span className="eyebrow-caption">
+          <span className="eyebrow-dot" aria-hidden="true" />
+          Flight Archive
+        </span>
+        <h2>
+          Flight <span className="heading-accent">History</span>
+        </h2>
         <p>Search by Pilot, Co-Pilot, or Battery Number and edit recorded flight logs.</p>
       </div>
 
@@ -91,7 +105,13 @@ const History = () => {
 
       {error && (
         <div className="alert-banner" role="alert">
-          <span>{error}</span>
+          <div className="alert-banner-msg">
+            <CrashAlertIcon size={17} />
+            <span>{error}</span>
+          </div>
+          <button type="button" className="btn-pill-ghost" onClick={() => fetchFlightLogs()}>
+            Retry
+          </button>
         </div>
       )}
 
@@ -101,7 +121,7 @@ const History = () => {
             <div
               key={idx}
               className="skeleton-card"
-              style={{ height: 150, marginBottom: 14 }}
+              style={{ height: 156, marginBottom: 14 }}
               aria-hidden="true"
             />
           ))}
@@ -122,13 +142,35 @@ const History = () => {
 
           {Object.keys(groupedLogs).length === 0 && flightLogs && flightLogs.length > 0 && (
             <div className="empty-state-box">
-              No flight logs found matching &ldquo;{searchQuery}&rdquo;
+              <span className="empty-state-icon">
+                <SearchIcon size={18} />
+              </span>
+              <h3 className="empty-state-title">No Matching Flight Logs</h3>
+              <p className="empty-state-desc">
+                No flight logs matched &ldquo;{searchQuery}&rdquo;. Try another pilot, co-pilot, or battery ID.
+              </p>
+              <button
+                type="button"
+                className="btn-pill-ghost"
+                onClick={() => setSearchQuery('')}
+              >
+                Clear Search
+              </button>
             </div>
           )}
 
-          {flightLogs && flightLogs.length === 0 && (
+          {!error && flightLogs && flightLogs.length === 0 && (
             <div className="empty-state-box">
-              No flight logs recorded yet.
+              <span className="empty-state-icon">
+                <HistoryIcon size={18} />
+              </span>
+              <h3 className="empty-state-title">No Flight Records Found</h3>
+              <p className="empty-state-desc">
+                Once you submit a Post-Flight Log, your sorties will appear here grouped by date.
+              </p>
+              <Link to="/form" className="btn-pill-primary">
+                Log a Flight
+              </Link>
             </div>
           )}
         </div>
