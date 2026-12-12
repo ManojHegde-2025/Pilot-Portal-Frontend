@@ -1,158 +1,276 @@
-import React, { useState } from 'react'
-import { useFlightLogsContext } from '../hooks/UseFlightLogsContext'
+import React, { useState } from 'react';
+import { useFlightLogsContext } from '../hooks/UseFlightLogsContext';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useAuthContext } from '../hooks/useAuthContext';
+import { EditIcon } from './Icons';
+import StatusBadge from './StatusBadge';
+import Modal from './Modal';
 
 const FlightLogDetails = ({ flightlogs }) => {
-    const { dispatch } = useFlightLogsContext();
-    const { user } = useAuthContext();
+  const { dispatch } = useFlightLogsContext();
+  const { user } = useAuthContext();
 
-    // 1. State to toggle between reading and editing
-    const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [editError, setEditError] = useState(null);
 
-    // 2. State to hold the data while the user types in the edit form
-    const [editForm, setEditForm] = useState({
-        pilot: flightlogs.pilot,
-        flightNumber: flightlogs.flightNumber,
-        flightStatus: flightlogs.flightStatus,
-        coPilot: flightlogs.coPilot,
-        min: flightlogs.min,
-        sec: flightlogs.sec,
-        batteryNumber: flightlogs.batteryNumber,
-        takeOffVoltage: flightlogs.takeOffVoltage,
-        landingVoltage: flightlogs.landingVoltage,
-        wind: flightlogs.wind,
-        // windUnit:flightlogs.windUnit,
-        windDirection: flightlogs.windDirection,
-        description: flightlogs.description
+  const [editForm, setEditForm] = useState({
+    pilot: flightlogs.pilot,
+    flightNumber: flightlogs.flightNumber,
+    flightStatus: flightlogs.flightStatus,
+    coPilot: flightlogs.coPilot,
+    min: flightlogs.min,
+    sec: flightlogs.sec,
+    batteryNumber: flightlogs.batteryNumber,
+    takeOffVoltage: flightlogs.takeOffVoltage,
+    landingVoltage: flightlogs.landingVoltage,
+    wind: flightlogs.wind,
+    windDirection: flightlogs.windDirection,
+    description: flightlogs.description,
+  });
+
+  const openEditor = () => {
+    setEditForm({
+      pilot: flightlogs.pilot,
+      flightNumber: flightlogs.flightNumber,
+      flightStatus: flightlogs.flightStatus,
+      coPilot: flightlogs.coPilot,
+      min: flightlogs.min,
+      sec: flightlogs.sec,
+      batteryNumber: flightlogs.batteryNumber,
+      takeOffVoltage: flightlogs.takeOffVoltage,
+      landingVoltage: flightlogs.landingVoltage,
+      wind: flightlogs.wind,
+      windDirection: flightlogs.windDirection,
+      description: flightlogs.description,
     });
+    setEditError(null);
+    setIsEditing(true);
+  };
 
-    // 3. Handle saving the edited data to the database
-    const handleUpdate = async () => {
-        if (!user) return;
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+    if (!user) return;
+    setIsSaving(true);
+    setEditError(null);
 
-        const response = await fetch('https://pilot-portal-backend.onrender.com/api/flight-logs/' + flightlogs._id, {
-            method: 'PATCH', // PATCH is used for updating existing data
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${user.token}`
-            },
-            body: JSON.stringify(editForm)
-        });
-
-        const json = await response.json();
-
-        if (response.ok) {
-            dispatch({ type: 'UPDATE_FLIGHTLOG', payload: json });
-            setIsEditing(false); // Close the form and go back to text view
+    try {
+      const response = await fetch(
+        'https://pilot-portal-backend.onrender.com/api/flight-logs/' + flightlogs._id,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${user.token}`,
+          },
+          body: JSON.stringify(editForm),
         }
-    };
+      );
 
-    // 4. Update state when user types in the edit form
-    const handleChange = (e) => {
-        setEditForm({
-            ...editForm,
-            [e.target.name]: e.target.value
-        });
-    };
+      const json = await response.json();
 
-    // --- RENDER EDIT FORM VIEW ---
-    if (isEditing) {
-        return (
-            // Changed the wrapper to use your 'create' form styling
-            <form className='create' onSubmit={(e) => { e.preventDefault(); handleUpdate(); }}>
-                <h3>Edit Flight Log</h3>
-                
-                <label>Pilot Name:
-                    <input type="text" name="pilot" value={editForm.pilot} onChange={handleChange} />
-                </label>
-
-                <label>Co-Pilot Name:
-                    <input type="text" name="coPilot" value={editForm.coPilot} onChange={handleChange} />
-                </label>
-                
-                <p>Time:</p>
-                <div className='time-row'>
-                    <div className='time-column'>
-                        <label>min:
-                        <input type="number" name="min" value={editForm.min} onChange={handleChange} />
-                        </label>
-                    </div>
-                    <div className='time-column'>
-                        <label>sec:
-                        <input type="number" name="sec" value={editForm.sec} onChange={handleChange} />
-                        </label>
-                    </div>
-                </div>
-
-                <label>Battery Number:
-                    <input type="text" name="batteryNumber" value={editForm.batteryNumber} onChange={handleChange} />
-                </label>
-
-                <label>TakeOff Voltage:
-                    <input type="number" name="takeOffVoltage" value={editForm.takeOffVoltage} onChange={handleChange} />
-                </label>
-
-                <label>Landing Voltage:
-                    <input type="number" name="landingVoltage" value={editForm.landingVoltage} onChange={handleChange} />
-                </label>
-
-                <label>Wind:
-                    <input type="number" name="wind" value={editForm.wind} onChange={handleChange} />
-                </label>
-
-                <label>Wind Direction:
-                    <input type="text" name="windDirection" value={editForm.windDirection} onChange={handleChange} />
-                </label>
-
-                <label>Description:
-                    <textarea name="description" value={editForm.description} onChange={handleChange} />
-                </label>
-
-                <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
-                    <button className="btn" type="submit">Save Changes</button>
-                    <button type="button" className="btn" onClick={() => setIsEditing(false)} style={{ backgroundColor: 'transparent', border: '1px solid var(--primary)', color: 'var(--primary)' }}>Cancel</button>
-                </div>
-            </form>
-        );
+      if (response.ok) {
+        dispatch({ type: 'UPDATE_FLIGHTLOG', payload: json });
+        setIsEditing(false);
+      } else {
+        setEditError(json.error || 'Failed to save changes.');
+      }
+    } catch {
+      setEditError('Could not connect to server.');
+    } finally {
+      setIsSaving(false);
     }
+  };
 
-    // --- RENDER STANDARD TEXT VIEW ---
-    return (
-        <div className='flight-log-details'>
-            <h4>Pilot : {flightlogs.pilot}</h4>
-            <p><strong>Flight Number: </strong>{flightlogs.flightNumber}</p>
-            <p><strong>Flight Status: </strong>{flightlogs.flightStatus}</p>
-            <p><strong>Co-Pilot: </strong>{flightlogs.coPilot}</p>
-            <p><strong>Time: </strong>{flightlogs.min}min {flightlogs.sec}sec</p>
-            <p><strong>Battery Number: </strong>{flightlogs.batteryNumber}</p>
-            <p><strong>Takeoff Voltage: </strong>{flightlogs.takeOffVoltage}</p>
-            <p><strong>Landing Voltage: </strong>{flightlogs.landingVoltage}</p>
-            <p><strong>Wind: </strong>{flightlogs.wind}</p>
-            <p><strong>Wind Direction: </strong>{flightlogs.windDirection}</p>
-            <p><strong>Description: </strong>{flightlogs.description}</p>
+  const handleChange = (e) => {
+    setEditForm({
+      ...editForm,
+      [e.target.name]: e.target.value,
+    });
+  };
 
-            <div style={{ marginTop: '15px', fontSize: '0.9em', color: '#aaa' }}>
-                <p>
-                    <strong>Created: </strong> 
-                    {format(new Date(flightlogs.createdAt), 'dd/MM/yyyy hh:mm aa ')} 
-                    ({formatDistanceToNow(new Date(flightlogs.createdAt), { addSuffix: true })})
-                </p>
-                
-                {/* Only display "Modified" if the updated time is different from the created time */}
-                {flightlogs.createdAt !== flightlogs.updatedAt && (
-                    <p>
-                        <strong>Modified: </strong> 
-                        {format(new Date(flightlogs.updatedAt), 'dd/MM/yyyy hh:mm aa ')}
-                        ({formatDistanceToNow(new Date(flightlogs.updatedAt), { addSuffix: true })})
-                    </p>
-                )}
-            </div>
-            
-            {/* Replaced 'delete' icon with 'edit' icon */}
-            <span className="material-symbols-outlined" onClick={() => setIsEditing(true)}>edit</span>        
+  return (
+    <>
+      <article className="log-record-card">
+        <div className="log-record-head">
+          <div className="log-record-identity">
+            <span className="log-flight-num">#{flightlogs.flightNumber}</span>
+            <h4 className="log-pilot-title">{flightlogs.pilot}</h4>
+            <span className="status-badge tone-info">
+              {flightlogs.aircraftCategory || 'Fixed-Wing'}
+            </span>
+          </div>
+
+          <div className="log-record-actions">
+            <StatusBadge status={flightlogs.flightStatus} />
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={openEditor}
+              aria-label="Edit flight log"
+              title="Edit flight log"
+            >
+              <EditIcon size={15} />
+            </button>
+          </div>
         </div>
-    )
-}
 
-export default FlightLogDetails
+        <div className="log-telemetry-grid">
+          <div className="telemetry-cell">
+            <span className="telemetry-cell-label">Co-Pilot</span>
+            <span className="telemetry-cell-val">{flightlogs.coPilot}</span>
+          </div>
+          <div className="telemetry-cell">
+            <span className="telemetry-cell-label">Duration</span>
+            <span className="telemetry-cell-val">
+              {flightlogs.min}m {flightlogs.sec}s
+            </span>
+          </div>
+          <div className="telemetry-cell">
+            <span className="telemetry-cell-label">Battery</span>
+            <span className="telemetry-cell-val">{flightlogs.batteryNumber}</span>
+          </div>
+          <div className="telemetry-cell">
+            <span className="telemetry-cell-label">Voltage (TO / LND)</span>
+            <span className="telemetry-cell-val">
+              {flightlogs.takeOffVoltage}V / {flightlogs.landingVoltage}V
+            </span>
+          </div>
+          <div className="telemetry-cell">
+            <span className="telemetry-cell-label">Wind Speed</span>
+            <span className="telemetry-cell-val">
+              {flightlogs.wind} {flightlogs.windUnit || 'm/s'}
+            </span>
+          </div>
+          <div className="telemetry-cell">
+            <span className="telemetry-cell-label">Wind Direction</span>
+            <span className="telemetry-cell-val">{flightlogs.windDirection}</span>
+          </div>
+        </div>
+
+        <p className="log-description-row">
+          <strong style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Notes: </strong>
+          {flightlogs.description}
+        </p>
+
+        <div className="log-timestamps">
+          <span>
+            Created: {format(new Date(flightlogs.createdAt), 'dd/MM/yyyy hh:mm aa')} (
+            {formatDistanceToNow(new Date(flightlogs.createdAt), { addSuffix: true })})
+          </span>
+          {flightlogs.createdAt !== flightlogs.updatedAt && (
+            <span>
+              Modified: {format(new Date(flightlogs.updatedAt), 'dd/MM/yyyy hh:mm aa')} (
+              {formatDistanceToNow(new Date(flightlogs.updatedAt), { addSuffix: true })})
+            </span>
+          )}
+        </div>
+      </article>
+
+      <Modal
+        isOpen={isEditing}
+        onClose={() => setIsEditing(false)}
+        title={`Edit Sortie #${flightlogs.flightNumber}`}
+      >
+        <form onSubmit={handleUpdate} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="form-grid-2">
+            <div className="form-group">
+              <label>Pilot Name</label>
+              <input type="text" name="pilot" value={editForm.pilot} onChange={handleChange} />
+            </div>
+            <div className="form-group">
+              <label>Co-Pilot Name</label>
+              <input type="text" name="coPilot" value={editForm.coPilot} onChange={handleChange} />
+            </div>
+          </div>
+
+          <div className="form-grid-3">
+            <div className="form-group">
+              <label>Minutes</label>
+              <input type="number" name="min" value={editForm.min} onChange={handleChange} />
+            </div>
+            <div className="form-group">
+              <label>Seconds</label>
+              <input type="number" name="sec" value={editForm.sec} onChange={handleChange} />
+            </div>
+            <div className="form-group">
+              <label>Battery Number</label>
+              <input
+                type="text"
+                name="batteryNumber"
+                value={editForm.batteryNumber}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+
+          <div className="form-grid-2">
+            <div className="form-group">
+              <label>TakeOff Voltage</label>
+              <input
+                type="number"
+                step="0.01"
+                name="takeOffVoltage"
+                value={editForm.takeOffVoltage}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="form-group">
+              <label>Landing Voltage</label>
+              <input
+                type="number"
+                step="0.01"
+                name="landingVoltage"
+                value={editForm.landingVoltage}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+
+          <div className="form-grid-2">
+            <div className="form-group">
+              <label>Wind</label>
+              <input type="number" name="wind" value={editForm.wind} onChange={handleChange} />
+            </div>
+            <div className="form-group">
+              <label>Wind Direction</label>
+              <input
+                type="text"
+                name="windDirection"
+                value={editForm.windDirection}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label>Description</label>
+            <textarea
+              rows={3}
+              name="description"
+              value={editForm.description}
+              onChange={handleChange}
+            />
+          </div>
+
+          {editError && <div className="error">{editError}</div>}
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setIsEditing(false)}
+            >
+              Cancel
+            </button>
+            <button className="btn-primary" type="submit" disabled={isSaving}>
+              {isSaving ? 'Saving...' : 'Save Changes'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </>
+  );
+};
+
+export default FlightLogDetails;

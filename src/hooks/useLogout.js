@@ -1,14 +1,15 @@
-import {useAuthContext} from "./useAuthContext"
+import { useAuthContext } from "./useAuthContext";
+import { useFlightLogsContext } from "./UseFlightLogsContext";
 
 export const useLogout = () => {
-    const {dispatch} = useAuthContext()
+  const { dispatch } = useAuthContext();
+  const { dispatch: flightLogsDispatch } = useFlightLogsContext();
 
-    const logout = () => {
-        // remove user from local storage
-        localStorage.removeItem('user')
+  const logout = () => {
+    localStorage.removeItem('user');
+    dispatch({ type: 'LOGOUT' });
+    flightLogsDispatch({ type: 'SET_FLIGHTLOGS', payload: null });
+  };
 
-        // dispatch logout action
-        dispatch({type: 'LOGOUT'})
-    }
-    return {logout}
-}
+  return { logout };
+};
