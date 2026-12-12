@@ -1,88 +1,185 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuthContext } from '../hooks/useAuthContext';
+import { useToast } from '../context/ToastContext';
+import { API_BASE_URL } from '../utils/api';
+import { FLIGHT_STATUS_OPTIONS } from '../utils/flightFilters';
+import StatCard from '../components/StatCard';
+import {
+  TelemetryPulseIcon,
+  SafeFlightIcon,
+  RepairIcon,
+  PropIcon,
+  AirframeIcon,
+  AvionicsIcon,
+  CrashAlertIcon,
+  FlightFormIcon,
+  ArrowRightIcon,
+} from '../components/Icons';
+
+const ICON_BY_KEY = {
+  safe: <SafeFlightIcon size={16} />,
+  reparable: <RepairIcon size={16} />,
+  propBroke: <PropIcon size={16} />,
+  fuselage: <AirframeIcon size={16} />,
+  avionics: <AvionicsIcon size={16} />,
+  crash: <CrashAlertIcon size={16} />,
+};
 
 const Home = () => {
   const { user } = useAuthContext();
+  const { showToast } = useToast();
   const [flightLogs, setFlightLogs] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Fetch all flight logs when the dashboard loads
-  useEffect(() => {
-    const fetchLogs = async () => {
-      const response = await fetch('https://pilot-portal-backend.onrender.com/api/flight-logs', {
-        headers: { 'Authorization': `Bearer ${user.token}` },
-      });
-      const json = await response.json();
+  const fetchLogs = useCallback(
+    async (signal) => {
+      if (!user) return;
+      setIsLoading(true);
+      setError(null);
 
-      if (response.ok) {
-        setFlightLogs(json);
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/flight-logs`, {
+          headers: { Authorization: `Bearer ${user.token}` },
+          signal,
+        });
+        const json = await response.json();
+
+        if (!response.ok) {
+          throw new Error(json.error || 'Failed to fetch flight logs');
+        }
+        setFlightLogs(Array.isArray(json) ? json : []);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          const msg = err.message || 'Could not connect to the server.';
+          setError(msg);
+          showToast({ type: 'error', title: 'Dashboard Sync Failed', message: msg });
+        }
+      } finally {
+        setIsLoading(false);
       }
-    };
+    },
+    [user, showToast]
+  );
 
-    if (user) {
-      fetchLogs();
-    }
-  }, [user]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchLogs(controller.signal);
+    return () => controller.abort();
+  }, [fetchLogs]);
 
-  // --- CALCULATE STATISTICS ---
-  const stats = {
-    total: flightLogs.length,
-    safe: flightLogs.filter(log => log.flightStatus === 'Safe flight \u2705').length,
-    reparable: flightLogs.filter(log => log.flightStatus === 'Flight with damage(reparable) \u274E').length,
-    propBroke: flightLogs.filter(log => log.flightStatus === 'Safe landing but Prop broke \u2714\uFE0F').length,
-    fuselage: flightLogs.filter(log => log.flightStatus === 'fuselage or wing with prop broke \uD83D\uDEAB').length,
-    avionics: flightLogs.filter(log => log.flightStatus === 'avionics damage \u203C\uFE0F').length,
-    crash: flightLogs.filter(log => log.flightStatus === 'Crash \u274C').length,
-  };
+  // --- CALCULATE ALL SEVEN EXISTING STATISTICS ---
+  const countsByKey = FLIGHT_STATUS_OPTIONS.reduce((acc, option) => {
+    acc[option.key] = flightLogs.filter((log) => log.flightStatus === option.value).length;
+    return acc;
+  }, {});
+
+  const totalCount = flightLogs.length;
+
+  const pilotDisplayName =
+    user && typeof user.name === 'string' && user.name.trim()
+      ? user.name.trim()
+      : 'Pilot';
 
   return (
-    <div className="home pages">
+    <div className="dashboard-page page-animate">
       {user && (
-        <div className="welcome-message" style={{ textAlign: 'center', marginBottom: '0px' }}>
-          <h2 className='pp' > Welcome to Pilot Portal </h2>
-          <h2 className='un' > {user.name} </h2>
-          <h2 className='db' > Dashboard </h2>
+        <header className="welcome-header">
+          <span className="eyebrow-caption">
+            <span className="eyebrow-dot" aria-hidden="true" />
+            Welcome {pilotDisplayName}
+          </span>
+          <h1 className="dashboard-heading">
+            Operations <span className="heading-accent">Dashboard</span>
+          </h1>
+          <p className="club-motto">
+            We Don&apos;t Just Navigate Skies, We Navigate Dreams
+          </p>
+        </header>
+      )}
+
+      {error && (
+        <div className="alert-banner" role="alert">
+          <div className="alert-banner-msg">
+            <CrashAlertIcon size={17} />
+            <span>{error}</span>
+          </div>
+          <button type="button" className="btn-pill-ghost" onClick={() => fetchLogs()}>
+            Retry
+          </button>
         </div>
       )}
 
-      {/* --- DASHBOARD GRID --- */}
-      <div className="dashboard-grid">
-        <div className="stat-card total-card">
-          <h3>Total Flights</h3>
-          <p className="stat-number">{stats.total}</p>
-        </div>
+      {/* Asymmetric 7-Statistic Grid (All Cards Clickable) */}
+      <section className="dashboard-asymmetric-grid" aria-label="Flight Statistics">
+        {/* Focal Card: Total Flights -> Complete History */}
+        <Link
+          to="/history"
+          className="focal-total-card stat-card-clickable"
+          aria-label={`View Total Flights (${totalCount}) in Flight History`}
+        >
+          <div className="focal-card-top">
+            <span className="focal-kicker">AEROCLUB NITTE</span>
+            <span className="focal-icon-wrap">
+              <TelemetryPulseIcon size={18} />
+            </span>
+          </div>
 
-        <div className="stat-card safe-card">
-          <h3>Safe Flights ✅</h3>
-          <p className="stat-number">{stats.safe}</p>
-        </div>
+          <div className="focal-number-block">
+            <p className="focal-stat-number">{isLoading ? '—' : totalCount}</p>
+            <h2 className="focal-stat-title">Total Flights</h2>
+          </div>
 
-        <div className="stat-card safe-card">
-          <h3>Flight With Damage (Repearable) ❎</h3>
-          <p className="stat-number">{stats.reparable}</p>
-        </div>
+          <div className="focal-card-foot focal-card-foot-link">
+            <span>All recorded club sorties</span>
+            <span className="card-nav-hint" aria-hidden="true">
+              <span>View all</span>
+              <ArrowRightIcon size={13} />
+            </span>
+          </div>
+        </Link>
 
-        <div className="stat-card warning-card">
-          <h3>Safe Landing but Prop Broke ✔️</h3>
-          <p className="stat-number">{stats.propBroke}</p>
+        {/* Six Supporting Outcome Statistics -> Filtered History */}
+        <div className="stats-six-grid">
+          {isLoading
+            ? Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="skeleton-card"
+                  style={{ minHeight: 142 }}
+                  aria-hidden="true"
+                />
+              ))
+            : FLIGHT_STATUS_OPTIONS.map((option) => (
+                <StatCard
+                  key={option.key}
+                  label={option.label}
+                  count={countsByKey[option.key] || 0}
+                  tone={option.tone}
+                  icon={ICON_BY_KEY[option.key]}
+                  to={`/history?status=${encodeURIComponent(option.value)}`}
+                />
+              ))}
         </div>
+      </section>
 
-        <div className="stat-card danger-card">
-          <h3>Fuselage/Wing With Prop Broke 🚫</h3>
-          <p className="stat-number">{stats.fuselage}</p>
+      {!isLoading && !error && flightLogs.length === 0 && (
+        <div className="empty-state-box">
+          <span className="empty-state-icon">
+            <FlightFormIcon size={18} />
+          </span>
+          <h3 className="empty-state-title">No Flight Records Yet</h3>
+          <p className="empty-state-desc">
+            Your dashboard statistics will update automatically once your first sortie is logged.
+          </p>
+          <Link to="/form" className="btn-pill-primary">
+            Log First Flight
+          </Link>
         </div>
-
-        <div className="stat-card danger-card">
-          <h3>Avionics Damage ‼️</h3>
-          <p className="stat-number">{stats.avionics}</p>
-        </div>
-
-        <div className="stat-card critical-card">
-          <h3>Crashes ❌</h3>
-          <p className="stat-number">{stats.crash}</p>
-        </div>
-      </div>
+      )}
     </div>
   );
-}
+};
 
 export default Home;

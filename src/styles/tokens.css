@@ -1,0 +1,82 @@
+/* ==========================================================================
+   AEROCLUB NITTE — PILOT PORTAL DESIGN SYSTEM
+   ALVERA-Inspired Deep Obsidian + Atmospheric Royal Blue Lighting
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg-main: #03050a;
+  --bg-secondary: #070c18;
+  --bg-card: #0a1020;
+  --bg-elevated: #0e172c;
+  --bg-elevated-hover: #13203d;
+  --bg-input: #060a14;
+
+  /* Electric & Royal Blue Accents */
+  --blue-primary: #3b82f6;
+  --blue-gradient: #1d4ed8;
+  --blue-highlight: #60a5fa;
+  --blue-soft: rgba(59, 130, 246, 0.15);
+  --blue-glow: rgba(59, 130, 246, 0.4);
+
+  /* Text Hierarchy */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #6b7280;
+
+  /* Blue-Tinted Borders */
+  --border-default: rgba(59, 130, 246, 0.24);
+  --border-subtle: rgba(59, 130, 246, 0.14);
+  --border-focus: #60a5fa;
+  --border-glow: rgba(96, 165, 250, 0.56);
+
+  /* Semantic Status Colours */
+  --status-safe: #22c55e;
+  --status-safe-bg: rgba(34, 197, 94, 0.12);
+  --status-safe-border: rgba(34, 197, 94, 0.32);
+
+  --status-info: #60a5fa;
+  --status-info-bg: rgba(96, 165, 250, 0.12);
+  --status-info-border: rgba(96, 165, 250, 0.32);
+
+  --status-warn: #f59e0b;
+  --status-warn-bg: rgba(245, 158, 11, 0.12);
+  --status-warn-border: rgba(245, 158, 11, 0.32);
+
+  --status-orange: #f97316;
+  --status-orange-bg: rgba(249, 115, 22, 0.12);
+  --status-orange-border: rgba(249, 115, 22, 0.32);
+
+  --status-danger: #ef4444;
+  --status-danger-bg: rgba(239, 68, 68, 0.12);
+  --status-danger-border: rgba(239, 68, 68, 0.34);
+
+  /* Legacy Variable Aliases */
+  --primary: var(--blue-primary);
+  --error: var(--status-danger);
+  --bg: var(--bg-main);
+  --txt: var(--blue-highlight);
+  --sec: var(--blue-primary);
+
+  /* Typography (Preserved Unchanged) */
+  --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Layout & Radii */
+  --nav-height: 66px;
+  --nav-height-mobile: 60px;
+  --container-max: 1200px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 9999px;
+
+  /* Shadows, Glows & Transitions */
+  --shadow-card: 0 10px 30px rgba(2, 5, 16, 0.56), inset 0 1px 0 rgba(147, 197, 253, 0.08);
+  --shadow-card-hover: 0 14px 36px rgba(2, 6, 18, 0.72), 0 0 26px rgba(59, 130, 246, 0.18), inset 0 1px 0 rgba(191, 219, 254, 0.16);
+  --shadow-control-glow: 0 0 18px rgba(59, 130, 246, 0.22);
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 180ms var(--ease-smooth);
+  --transition-med: 240ms var(--ease-smooth);
+}
