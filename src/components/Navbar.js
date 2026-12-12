@@ -138,36 +138,41 @@ const Navbar = () => {
                   </span>
                 </button>
 
-                {isProfileOpen && (
-                  <div className="profile-dropdown" role="menu" aria-label="Account Menu">
-                    <div className="profile-dropdown-header">
-                      {user.name && <div className="profile-dropdown-name">{user.name}</div>}
-                      {user.email && <div className="profile-dropdown-email">{user.email}</div>}
-                    </div>
-
-                    <NavLink
-                      to="/account"
-                      role="menuitem"
-                      onClick={closeProfile}
-                      className={({ isActive }) =>
-                        `profile-dropdown-item ${isActive ? "active" : ""}`
-                      }
-                    >
-                      <UserIcon size={15} />
-                      <span>My Account</span>
-                    </NavLink>
-
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="profile-dropdown-item danger"
-                      onClick={handleLogout}
-                    >
-                      <LogoutIcon size={15} />
-                      <span>Logout</span>
-                    </button>
+                <div
+                  className={`profile-dropdown ${isProfileOpen ? "open" : ""}`}
+                  role="menu"
+                  aria-label="Account Menu"
+                  aria-hidden={!isProfileOpen}
+                >
+                  <div className="profile-dropdown-header">
+                    {user.name && <div className="profile-dropdown-name">{user.name}</div>}
+                    {user.email && <div className="profile-dropdown-email">{user.email}</div>}
                   </div>
-                )}
+
+                  <NavLink
+                    to="/account"
+                    role="menuitem"
+                    tabIndex={isProfileOpen ? 0 : -1}
+                    onClick={closeProfile}
+                    className={({ isActive }) =>
+                      `profile-dropdown-item ${isActive ? "active" : ""}`
+                    }
+                  >
+                    <UserIcon size={15} />
+                    <span>My Account</span>
+                  </NavLink>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    tabIndex={isProfileOpen ? 0 : -1}
+                    className="profile-dropdown-item danger"
+                    onClick={handleLogout}
+                  >
+                    <LogoutIcon size={15} />
+                    <span>Logout</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="desktop-auth-links">
