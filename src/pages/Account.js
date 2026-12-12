@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthContext } from '../hooks/useAuthContext';
-import { UserIcon, LockIcon } from '../components/Icons';
+import ChangePasswordCard from '../components/ChangePasswordCard';
+import { UserIcon } from '../components/Icons';
 
 const Account = () => {
   const { user } = useAuthContext();
@@ -96,27 +97,8 @@ const Account = () => {
         )}
       </section>
 
-      {/* Change Password Placeholder (Explicitly Not Implemented Yet) */}
-      <section className="account-card" aria-label="Change Password Information">
-        <div className="account-security-head">
-          <div className="account-security-title">
-            <span className="focal-icon-wrap" aria-hidden="true">
-              <LockIcon size={17} />
-            </span>
-            <h3>Change Password</h3>
-          </div>
-
-          <span className="status-badge tone-info">
-            <span className="status-badge-dot" aria-hidden="true" />
-            <span>Not Available Yet</span>
-          </span>
-        </div>
-
-        <p className="account-note">
-          Authenticated password changes and email OTP password recovery are planned for a future
-          backend update and are not enabled in this release.
-        </p>
-      </section>
+      {/* Functional Email OTP Change Password */}
+      <ChangePasswordCard user={user} />
     </div>
   );
 };

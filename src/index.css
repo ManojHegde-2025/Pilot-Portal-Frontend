@@ -2154,6 +2154,53 @@ div.error {
   color: var(--text-primary);
 }
 
+.mono-inline {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.success-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--status-safe-bg);
+  border: 1px solid var(--status-safe-border);
+  color: #bbf7d0;
+  font-size: 0.85rem;
+}
+
+.otp-idle-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.otp-verify-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.otp-code-input {
+  max-width: 220px;
+  font-family: var(--font-mono);
+  font-size: 1.15rem !important;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-align: center;
+}
+
+.otp-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS (1440px · 1024px · 768px · 390px)
    ========================================================================== */
