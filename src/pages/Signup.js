@@ -24,7 +24,7 @@ const Signup = () => {
         <h2 className="auth-club-title">
           Pilot <span className="heading-accent">Portal</span>
         </h2>
-        <p className="club-motto">We not only navigate skies, we also navigate dreams</p>
+        <p className="club-motto">We Don&apos;t Just Navigate Skies, We Navigate Dreams</p>
       </div>
 
       <form className="signup" onSubmit={handleSubmit}>

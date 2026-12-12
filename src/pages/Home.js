@@ -129,13 +129,13 @@ const Home = () => {
         <header className="welcome-header">
           <span className="eyebrow-caption">
             <span className="eyebrow-dot" aria-hidden="true" />
-            Welcome to Pilot Portal &middot; {pilotDisplayName}
+            Welcome {pilotDisplayName}
           </span>
           <h1 className="dashboard-heading">
             Operations <span className="heading-accent">Dashboard</span>
           </h1>
           <p className="club-motto">
-            We not only navigate skies, we also navigate dreams
+            We Don&apos;t Just Navigate Skies, We Navigate Dreams
           </p>
         </header>
       )}

@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useLogout } from "../hooks/useLogout";
 import { useAuthContext } from "../hooks/useAuthContext";
+import aeroClubLogo from "../assets/aeroclub-logo.png";
 import {
-  AeroLogo,
   MenuIcon,
   CloseIcon,
   LogoutIcon,
@@ -83,8 +83,8 @@ const Navbar = () => {
       <header className="site-header">
         <div className="nav-inner">
           <Link to="/" onClick={closeMenu} className="brand-lockup">
-            <span className="brand-mark">
-              <AeroLogo size={18} />
+            <span className="brand-mark brand-mark-image">
+              <img src={aeroClubLogo} alt="AeroClub NITTE Logo" className="brand-logo-img" />
             </span>
             <span className="brand-text">
               <span className="brand-title">Pilot Portal</span>
@@ -222,8 +222,8 @@ const Navbar = () => {
       >
         <div className="mobile-drawer-head">
           <Link to="/" onClick={closeMenu} className="brand-lockup">
-            <span className="brand-mark">
-              <AeroLogo size={18} />
+            <span className="brand-mark brand-mark-image">
+              <img src={aeroClubLogo} alt="AeroClub NITTE Logo" className="brand-logo-img" />
             </span>
             <span className="brand-text">
               <span className="brand-title">Pilot Portal</span>
