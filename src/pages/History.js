@@ -14,6 +14,7 @@ import {
   buildSearchParamsFromFilters,
   buildApiQueryString,
   countActiveFilters,
+  filterFlightLogs,
 } from "../utils/flightFilters";
 import { SearchIcon, CrashAlertIcon, HistoryIcon, FilterIcon, CloseIcon } from "../components/Icons";
 
@@ -128,16 +129,19 @@ const History = () => {
     },
   ].filter(Boolean);
 
-  const filteredLogs = flightLogs
-    ? flightLogs.filter((log) => {
-        const searchLower = searchQuery.toLowerCase();
-        return (
-          log.pilot.toLowerCase().includes(searchLower) ||
-          log.coPilot.toLowerCase().includes(searchLower) ||
-          log.batteryNumber.toLowerCase().includes(searchLower)
-        );
-      })
-    : [];
+  const filteredLogs = useMemo(() => {
+    const activeMatched = filterFlightLogs(flightLogs, appliedFilters);
+    const searchLower = searchQuery.toLowerCase().trim();
+    if (!searchLower) return activeMatched;
+
+    return activeMatched.filter((log) => {
+      return (
+        log.pilot.toLowerCase().includes(searchLower) ||
+        log.coPilot.toLowerCase().includes(searchLower) ||
+        log.batteryNumber.toLowerCase().includes(searchLower)
+      );
+    });
+  }, [flightLogs, appliedFilters, searchQuery]);
 
   const groupedLogs = filteredLogs.reduce((acc, log) => {
     const dateStr = format(new Date(log.createdAt), 'dd/MM/yyyy');
@@ -258,62 +262,47 @@ const History = () => {
             </div>
           ))}
 
-          {Object.keys(groupedLogs).length === 0 && flightLogs && flightLogs.length > 0 && (
+          {Object.keys(groupedLogs).length === 0 && !isLoading && !error && (
             <div className="empty-state-box">
               <span className="empty-state-icon">
-                <SearchIcon size={18} />
+                {searchQuery.trim() ? <SearchIcon size={18} /> : <HistoryIcon size={18} />}
               </span>
-              <h3 className="empty-state-title">No Matching Flight Logs</h3>
+              <h3 className="empty-state-title">
+                {activeFilterCount > 0 || searchQuery.trim()
+                  ? 'No Data Exists'
+                  : 'No Flight Records Found'}
+              </h3>
               <p className="empty-state-desc">
-                No flight logs matched &ldquo;{searchQuery}&rdquo; within the current filters.
+                {activeFilterCount > 0 || searchQuery.trim()
+                  ? 'No flight data exists for the selected filters or search query.'
+                  : 'Once you submit a Post-Flight Log, your sorties will appear here grouped by date.'}
               </p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-                <button
-                  type="button"
-                  className="btn-pill-ghost"
-                  onClick={() => setSearchQuery('')}
-                >
-                  Clear Search
-                </button>
-                {activeFilterCount > 0 && (
+                {searchQuery.trim() && (
                   <button
                     type="button"
                     className="btn-pill-ghost"
+                    onClick={() => setSearchQuery('')}
+                  >
+                    Clear Search
+                  </button>
+                )}
+                {activeFilterCount > 0 ? (
+                  <button
+                    type="button"
+                    className="btn-pill-primary"
                     onClick={handleResetFilters}
                   >
                     Reset Filters
                   </button>
+                ) : (
+                  !searchQuery.trim() && (
+                    <Link to="/form" className="btn-pill-primary">
+                      Log a Flight
+                    </Link>
+                  )
                 )}
               </div>
-            </div>
-          )}
-
-          {!error && flightLogs && flightLogs.length === 0 && (
-            <div className="empty-state-box">
-              <span className="empty-state-icon">
-                <HistoryIcon size={18} />
-              </span>
-              <h3 className="empty-state-title">
-                {activeFilterCount > 0 ? 'No Records Match Selected Filters' : 'No Flight Records Found'}
-              </h3>
-              <p className="empty-state-desc">
-                {activeFilterCount > 0
-                  ? 'Try adjusting or clearing your outcome, date, or voltage range filters.'
-                  : 'Once you submit a Post-Flight Log, your sorties will appear here grouped by date.'}
-              </p>
-              {activeFilterCount > 0 ? (
-                <button
-                  type="button"
-                  className="btn-pill-primary"
-                  onClick={handleResetFilters}
-                >
-                  Reset Filters
-                </button>
-              ) : (
-                <Link to="/form" className="btn-pill-primary">
-                  Log a Flight
-                </Link>
-              )}
             </div>
           )}
         </div>

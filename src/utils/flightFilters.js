@@ -128,3 +128,64 @@ export function validateHistoryFilters(draft) {
     errors,
   };
 }
+
+function parseLocalDateBoundary(dateStr, isEndOfDay) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr).trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  return isEndOfDay
+    ? new Date(year, month - 1, day, 23, 59, 59, 999)
+    : new Date(year, month - 1, day, 0, 0, 0, 0);
+}
+
+/**
+ * Matches backend AND filter rules so filtering stays accurate even if
+ * talking to an un-deployed backend instance.
+ */
+export function filterFlightLogs(logs, filters = EMPTY_FILTERS) {
+  if (!Array.isArray(logs)) return [];
+
+  const fromBoundary = filters.fromDate ? parseLocalDateBoundary(filters.fromDate, false) : null;
+  const toBoundary = filters.toDate ? parseLocalDateBoundary(filters.toDate, true) : null;
+  const takeoffMin =
+    filters.takeoffMin !== '' && filters.takeoffMin !== undefined ? Number(filters.takeoffMin) : null;
+  const takeoffMax =
+    filters.takeoffMax !== '' && filters.takeoffMax !== undefined ? Number(filters.takeoffMax) : null;
+  const landingMin =
+    filters.landingMin !== '' && filters.landingMin !== undefined ? Number(filters.landingMin) : null;
+  const landingMax =
+    filters.landingMax !== '' && filters.landingMax !== undefined ? Number(filters.landingMax) : null;
+
+  return logs.filter((log) => {
+    if (filters.status && log.flightStatus !== filters.status) {
+      return false;
+    }
+
+    if (fromBoundary || toBoundary) {
+      const created = log.createdAt ? new Date(log.createdAt) : null;
+      if (!created || Number.isNaN(created.getTime())) return false;
+      if (fromBoundary && created < fromBoundary) return false;
+      if (toBoundary && created > toBoundary) return false;
+    }
+
+    if (takeoffMin !== null || takeoffMax !== null) {
+      if (typeof log.takeOffVoltage !== 'number' || Number.isNaN(log.takeOffVoltage)) {
+        return false;
+      }
+      if (takeoffMin !== null && log.takeOffVoltage < takeoffMin) return false;
+      if (takeoffMax !== null && log.takeOffVoltage > takeoffMax) return false;
+    }
+
+    if (landingMin !== null || landingMax !== null) {
+      if (typeof log.landingVoltage !== 'number' || Number.isNaN(log.landingVoltage)) {
+        return false;
+      }
+      if (landingMin !== null && log.landingVoltage < landingMin) return false;
+      if (landingMax !== null && log.landingVoltage > landingMax) return false;
+    }
+
+    return true;
+  });
+}

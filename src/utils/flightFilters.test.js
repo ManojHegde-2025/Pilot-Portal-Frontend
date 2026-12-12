@@ -6,6 +6,7 @@ import {
   buildApiQueryString,
   countActiveFilters,
   validateHistoryFilters,
+  filterFlightLogs,
 } from './flightFilters';
 
 describe('flightFilters utilities', () => {
@@ -72,5 +73,37 @@ describe('flightFilters utilities', () => {
     });
     expect(nonNumeric.valid).toBe(false);
     expect(nonNumeric.errors.takeoffMax).toMatch(/valid number/);
+  });
+
+  test('filterFlightLogs enforces status, date boundaries, and voltage ranges with AND logic', () => {
+    const sampleLogs = [
+      {
+        _id: '1',
+        flightStatus: 'Safe flight \u2705',
+        createdAt: new Date(2026, 2, 24, 14, 0, 0).toISOString(),
+        takeOffVoltage: 12.6,
+        landingVoltage: 11.2,
+      },
+      {
+        _id: '2',
+        flightStatus: 'Crash \u274C',
+        createdAt: new Date(2026, 2, 26, 10, 0, 0).toISOString(),
+        takeOffVoltage: 24.8,
+        landingVoltage: 21.1,
+      },
+      {
+        _id: '3',
+        flightStatus: 'Safe flight \u2705',
+        createdAt: new Date(2026, 10, 15, 9, 0, 0).toISOString(),
+        takeOffVoltage: null,
+        landingVoltage: 11.4,
+      },
+    ];
+
+    expect(filterFlightLogs(sampleLogs, { ...EMPTY_FILTERS, status: 'Crash \u274C' }).map((l) => l._id)).toEqual(['2']);
+    expect(filterFlightLogs(sampleLogs, { ...EMPTY_FILTERS, fromDate: '2026-11-01', toDate: '2026-11-30' }).map((l) => l._id)).toEqual(['3']);
+    expect(filterFlightLogs(sampleLogs, { ...EMPTY_FILTERS, fromDate: '2026-09-01', toDate: '2026-09-30' })).toEqual([]);
+    expect(filterFlightLogs(sampleLogs, { ...EMPTY_FILTERS, takeoffMin: '10', takeoffMax: '25' }).map((l) => l._id)).toEqual(['1', '2']);
+    expect(filterFlightLogs(sampleLogs, { ...EMPTY_FILTERS, status: 'Safe flight \u2705', landingMin: '11.3' }).map((l) => l._id)).toEqual(['3']);
   });
 });
