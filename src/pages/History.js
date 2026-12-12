@@ -68,24 +68,25 @@ const History = () => {
   }, {});
 
   return (
-    <div className="history-stack">
-      <div className="history-toolbar">
-        <div className="search-input-wrap">
-          <span className="search-input-icon">
-            <SearchIcon size={16} />
-          </span>
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Search by Pilot, Co-Pilot, or Battery Number..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+    <div className="history-page">
+      <div className="page-intro">
+        <span className="eyebrow-caption">Flight Archive</span>
+        <h2>Flight History</h2>
+        <p>Search by Pilot, Co-Pilot, or Battery Number and edit recorded flight logs.</p>
+      </div>
 
-        <div className="status-badge tone-blue">
-          <span>{isLoading ? 'Syncing...' : `${filteredLogs.length} Sorties`}</span>
-        </div>
+      {/* Search Input Bar */}
+      <div className="search-container">
+        <span className="search-icon">
+          <SearchIcon size={16} />
+        </span>
+        <input
+          type="text"
+          className="search-input"
+          placeholder="Search by Pilot, Co-Pilot, or Battery Number..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
       </div>
 
       {error && (
@@ -95,9 +96,14 @@ const History = () => {
       )}
 
       {isLoading ? (
-        <div className="history-stack">
+        <div>
           {Array.from({ length: 3 }).map((_, idx) => (
-            <div key={idx} className="skeleton-box" style={{ height: 150 }} aria-hidden="true" />
+            <div
+              key={idx}
+              className="skeleton-card"
+              style={{ height: 150, marginBottom: 14 }}
+              aria-hidden="true"
+            />
           ))}
         </div>
       ) : (
@@ -106,10 +112,8 @@ const History = () => {
             <div key={date} className="date-group">
               <div className="date-group-header">
                 <h3>{date}</h3>
-                <span className="date-group-count">
-                  {groupedLogs[date].length} {groupedLogs[date].length === 1 ? 'entry' : 'entries'}
-                </span>
               </div>
+
               {groupedLogs[date].map((flightlog) => (
                 <FlightLogDetails key={flightlog._id} flightlogs={flightlog} />
               ))}
@@ -117,14 +121,14 @@ const History = () => {
           ))}
 
           {Object.keys(groupedLogs).length === 0 && flightLogs && flightLogs.length > 0 && (
-            <div className="empty-panel">
-              <p>No flight logs found matching &ldquo;{searchQuery}&rdquo;</p>
+            <div className="empty-state-box">
+              No flight logs found matching &ldquo;{searchQuery}&rdquo;
             </div>
           )}
 
           {flightLogs && flightLogs.length === 0 && (
-            <div className="empty-panel">
-              <p>No flight logs recorded yet.</p>
+            <div className="empty-state-box">
+              No flight logs recorded yet.
             </div>
           )}
         </div>

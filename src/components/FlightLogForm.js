@@ -102,8 +102,6 @@ const FlightLogForm = () => {
     }
 
     if (formType === 'Brief') {
-      setIsLoading(true);
-      setError('');
       const briefData = { pilot, flightNumber, description, members };
 
       try {
@@ -120,39 +118,35 @@ const FlightLogForm = () => {
         if (!response.ok) {
           setError(json.error);
           setEmptyFields(json.emptyFields || []);
-          setIsLoading(false);
-          return;
         }
+        if (response.ok) {
+          setFlightNumber('');
+          setMembers('');
+          setDescription('');
+          setPilot('');
+          setError(null);
+          setEmptyFields([]);
 
-        // Reset fields
-        setFlightNumber('');
-        setMembers('');
-        setDescription('');
-        setPilot('');
-        setError(null);
-        setEmptyFields([]);
-        setIsLoading(false);
+          const dateString = new Date().toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          });
 
-        const dateString = new Date().toLocaleDateString('en-GB', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        });
+          const briefWaMessage =
+            `*${dateString} Brief*\n` +
+            `*Pre flight description.*\n` +
+            `*Pilot :* ${pilot}\n` +
+            `*Check the wind direction*\n` +
+            `*Check the controls of the plane*\n` +
+            `*Flight ${flightNumber}:* ${description}\n` +
+            `*Members:* ${members}`;
 
-        const briefWaMessage =
-          `*${dateString} Brief*\n` +
-          `*Pre flight description.*\n` +
-          `*Pilot :* ${pilot}\n` +
-          `*Check the wind direction*\n` +
-          `*Check the controls of the plane*\n` +
-          `*Flight ${flightNumber}:* ${description}\n` +
-          `*Members:* ${members}`;
-
-        const encodedMessage = encodeURIComponent(briefWaMessage);
-        window.location.href = `https://api.whatsapp.com/send?text=${encodedMessage}`;
+          const encodedMessage = encodeURIComponent(briefWaMessage);
+          window.location.href = `https://api.whatsapp.com/send?text=${encodedMessage}`;
+        }
       } catch {
         setError('Could not connect to the server.');
-        setIsLoading(false);
       }
       return;
     }
@@ -236,366 +230,327 @@ const FlightLogForm = () => {
   };
 
   return (
-    <div className="form-container">
-      <div className="dash-context-bar">
-        <div>
-          <h2 className="dash-context-title">Flight Record Entry</h2>
-          <p className="dash-context-sub">
-            Submit a Pre-Flight Brief or log Post-Flight telemetry and share via WhatsApp.
-          </p>
-        </div>
-
-        <div className="segmented-tabs" role="tablist" aria-label="Form Mode">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={formType === 'Brief'}
-            className={`segmented-tab ${formType === 'Brief' ? 'active' : ''}`}
-            onClick={() => {
-              setFormType('Brief');
-              setError('');
-              setEmptyFields([]);
-            }}
-          >
-            Pre-Flight Brief
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={formType === 'Post-Flight'}
-            className={`segmented-tab ${formType === 'Post-Flight' ? 'active' : ''}`}
-            onClick={() => {
-              setFormType('Post-Flight');
-              setError('');
-              setEmptyFields([]);
-            }}
-          >
-            Post-Flight Log
-          </button>
-        </div>
+    <div className="form-wrapper">
+      <div className="page-intro">
+        <span className="eyebrow-caption">Flight Operations</span>
+        <h2>Add a New Record</h2>
+        <p>Submit a Pre-Flight Brief or Post-Flight Log to sync records and share on WhatsApp.</p>
       </div>
 
-      <form className="form-panel" onSubmit={handleSubmit}>
+      <form className="create" onSubmit={handleSubmit}>
+        <h3>Add a New Record :</h3>
+
+        <div className="form-group">
+          <label>Select Form Type :</label>
+          <select
+            value={formType}
+            onChange={(e) => {
+              setFormType(e.target.value);
+              setError('');
+              setEmptyFields([]);
+            }}
+            className="form-select"
+          >
+            <option value="Brief">Pre-Flight Brief</option>
+            <option value="Post-Flight">Post-Flight Log (Includes Battery &amp; Wind)</option>
+          </select>
+        </div>
+
+        {/* Pre-Flight Brief */}
         {formType === 'Brief' && (
           <>
-            <section className="form-section">
-              <h3 className="form-section-title">Flight and Crew</h3>
-              <div className="form-grid-2">
-                <div className="form-group">
-                  <label>Pilot Name</label>
-                  <select
-                    className="form-select"
-                    value={pilot}
-                    onChange={(e) => setPilot(e.target.value)}
-                    style={fieldErrorStyle('pilot')}
-                    required
-                  >
-                    <option value="" disabled>
-                      Select a Pilot
-                    </option>
-                    {pilotList.map((name) => (
-                      <option key={name} value={name}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            <div className="form-group">
+              <label>Pilot Name :</label>
+              <select
+                className="form-select"
+                value={pilot}
+                onChange={(e) => setPilot(e.target.value)}
+                style={fieldErrorStyle('pilot')}
+                required
+              >
+                <option value="" disabled>
+                  Select a Pilot
+                </option>
+                {pilotList.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-                <div className="form-group">
-                  <label>Flight Number</label>
-                  <input
-                    className="form-input"
-                    type="number"
-                    onChange={(e) => setFlightNumber(e.target.value)}
-                    value={flightNumber}
-                    style={fieldErrorStyle('flightNumber')}
-                    placeholder="Ex: 42"
-                    required
-                  />
-                </div>
-              </div>
-            </section>
+            <div className="form-group">
+              <label>Flight Number :</label>
+              <input
+                className="form-input"
+                type="number"
+                onChange={(e) => setFlightNumber(e.target.value)}
+                value={flightNumber}
+                style={fieldErrorStyle('flightNumber')}
+                placeholder="Ex: 42"
+                required
+              />
+            </div>
 
-            <section className="form-section">
-              <h3 className="form-section-title">Briefing &amp; Additional Notes</h3>
-              <div className="form-group">
-                <label>Flight Description</label>
-                <textarea
-                  className="form-textarea"
-                  rows={3}
-                  onChange={(e) => setDescription(e.target.value)}
-                  value={description}
-                  style={fieldErrorStyle('description')}
-                  placeholder="Pre-flight test plan and objectives..."
-                />
-              </div>
+            <div className="form-group">
+              <label>Flight Description :</label>
+              <textarea
+                className="form-textarea"
+                rows={3}
+                onChange={(e) => setDescription(e.target.value)}
+                value={description}
+                style={fieldErrorStyle('description')}
+                placeholder="Description..."
+              />
+            </div>
 
-              <div className="form-group">
-                <label>Members Present</label>
-                <textarea
-                  className="form-textarea"
-                  rows={2}
-                  onChange={(e) => setMembers(e.target.value)}
-                  value={members}
-                  style={fieldErrorStyle('members')}
-                  placeholder="List crew and observers present..."
-                />
-              </div>
-            </section>
+            <div className="form-group">
+              <label>Members Present :</label>
+              <textarea
+                className="form-textarea"
+                rows={2}
+                onChange={(e) => setMembers(e.target.value)}
+                value={members}
+                style={fieldErrorStyle('members')}
+                placeholder="Members..."
+              />
+            </div>
           </>
         )}
 
+        {/* Post-Flight Log */}
         {formType === 'Post-Flight' && (
           <>
-            <section className="form-section">
-              <h3 className="form-section-title">Aircraft and Crew</h3>
-              <div className="form-grid-3">
-                <div className="form-group">
-                  <label>Aircraft Category</label>
-                  <select
-                    className="form-select"
-                    value={aircraftCategory}
-                    onChange={(e) => setAircraftCategory(e.target.value)}
-                  >
-                    <option value="Fixed-Wing">Fixed-Wing (Plane)</option>
-                    <option value="Multirotor">Multirotor (Drone)</option>
-                  </select>
-                </div>
+            <div className="form-group">
+              <label>Aircraft Category :</label>
+              <select
+                className="form-select"
+                value={aircraftCategory}
+                onChange={(e) => setAircraftCategory(e.target.value)}
+              >
+                <option value="Fixed-Wing">Fixed-Wing (Plane)</option>
+                <option value="Multirotor">Multirotor (Drone)</option>
+              </select>
+            </div>
 
-                <div className="form-group">
-                  <label>Pilot Name</label>
-                  <select
-                    className="form-select"
-                    value={pilot}
-                    onChange={(e) => setPilot(e.target.value)}
-                    style={fieldErrorStyle('pilot')}
-                    required
-                  >
-                    <option value="" disabled>
-                      Select a Pilot
-                    </option>
-                    {pilotList.map((name) => (
-                      <option key={name} value={name}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            <div className="form-group">
+              <label>Flight Number :</label>
+              <input
+                className="form-input"
+                type="number"
+                value={flightNumber}
+                onChange={(e) => setFlightNumber(e.target.value)}
+                style={fieldErrorStyle('flightNumber')}
+                placeholder="Ex: 42"
+                required
+              />
+            </div>
 
-                <div className="form-group">
-                  <label>Co-Pilot Name</label>
-                  <input
-                    className="form-input"
-                    type="text"
-                    value={coPilot}
-                    onChange={(e) => setCoPilot(e.target.value)}
-                    style={fieldErrorStyle('coPilot')}
-                    placeholder="Enter Co-Pilot name"
-                  />
-                </div>
+            <div className="form-group">
+              <label>Flight Status :</label>
+              <select
+                className="form-select"
+                value={flightStatus}
+                onChange={(e) => setFlightStatus(e.target.value)}
+              >
+                {flightStatusList.map((status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>Pilot Name :</label>
+              <select
+                className="form-select"
+                value={pilot}
+                onChange={(e) => setPilot(e.target.value)}
+                style={fieldErrorStyle('pilot')}
+                required
+              >
+                <option value="" disabled>
+                  Select a Pilot
+                </option>
+                {pilotList.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>Co-Pilot Name :</label>
+              <input
+                className="form-input"
+                type="text"
+                value={coPilot}
+                onChange={(e) => setCoPilot(e.target.value)}
+                style={fieldErrorStyle('coPilot')}
+                placeholder="Enter Co-Pilot name"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Time (Min &amp; Sec) :</label>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <input
+                  className="form-input"
+                  type="number"
+                  value={min}
+                  onChange={(e) => setMin(e.target.value)}
+                  style={fieldErrorStyle('min')}
+                  placeholder="Min"
+                  required
+                />
+                <input
+                  className="form-input"
+                  type="number"
+                  value={sec}
+                  onChange={(e) => setSec(e.target.value)}
+                  style={fieldErrorStyle('sec')}
+                  placeholder="Sec"
+                  required
+                />
               </div>
-            </section>
+            </div>
 
-            <section className="form-section">
-              <h3 className="form-section-title">Flight Information</h3>
-              <div className="form-grid-2">
-                <div className="form-group">
-                  <label>Flight Number</label>
+            <div className="form-group">
+              <label>Battery Number :</label>
+              <select
+                className="form-select"
+                value={batteryNumber}
+                onChange={(e) => setBatteryNumber(e.target.value)}
+                style={fieldErrorStyle('batteryNumber')}
+                required
+              >
+                <option value="" disabled>
+                  Select Battery
+                </option>
+                {batteryList.map((id) => (
+                  <option key={id} value={id}>
+                    {id}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label>TakeOff Voltage :</label>
+                <input
+                  className="form-input"
+                  type="number"
+                  step="0.01"
+                  value={takeOffVoltage}
+                  onChange={(e) => setTakeOffVoltage(e.target.value)}
+                  style={fieldErrorStyle('takeOffVoltage')}
+                  placeholder="e.g. 12.6"
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label>Landing Voltage :</label>
+                <input
+                  className="form-input"
+                  type="number"
+                  step="0.01"
+                  value={landingVoltage}
+                  onChange={(e) => setLandingVoltage(e.target.value)}
+                  style={fieldErrorStyle('landingVoltage')}
+                  placeholder="e.g. 11.1"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="wind-container">
+              <div className="form-group">
+                <label>Wind Speed :</label>
+                <div className="wind-speed-input-group">
                   <input
                     className="form-input"
                     type="number"
-                    value={flightNumber}
-                    onChange={(e) => setFlightNumber(e.target.value)}
-                    style={fieldErrorStyle('flightNumber')}
-                    placeholder="Ex: 42"
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Flight Status</label>
-                  <select
-                    className="form-select"
-                    value={flightStatus}
-                    onChange={(e) => setFlightStatus(e.target.value)}
-                  >
-                    {flightStatusList.map((status) => (
-                      <option key={status} value={status}>
-                        {status}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </section>
-
-            <section className="form-section">
-              <h3 className="form-section-title">Timing and Battery</h3>
-              <div className="form-grid-2">
-                <div className="form-group">
-                  <label>Flight Duration (Min &amp; Sec)</label>
-                  <div className="form-row">
-                    <input
-                      className="form-input"
-                      type="number"
-                      value={min}
-                      onChange={(e) => setMin(e.target.value)}
-                      style={fieldErrorStyle('min')}
-                      placeholder="Min"
-                      required
-                    />
-                    <input
-                      className="form-input"
-                      type="number"
-                      value={sec}
-                      onChange={(e) => setSec(e.target.value)}
-                      style={fieldErrorStyle('sec')}
-                      placeholder="Sec"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label>Battery Number</label>
-                  <select
-                    className="form-select"
-                    value={batteryNumber}
-                    onChange={(e) => setBatteryNumber(e.target.value)}
-                    style={fieldErrorStyle('batteryNumber')}
-                    required
-                  >
-                    <option value="" disabled>
-                      Select Battery
-                    </option>
-                    {batteryList.map((id) => (
-                      <option key={id} value={id}>
-                        {id}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="form-grid-2">
-                <div className="form-group">
-                  <label>TakeOff Voltage</label>
-                  <input
-                    className="form-input"
-                    type="number"
-                    step="0.01"
-                    value={takeOffVoltage}
-                    onChange={(e) => setTakeOffVoltage(e.target.value)}
-                    style={fieldErrorStyle('takeOffVoltage')}
-                    placeholder="e.g. 12.6"
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Landing Voltage</label>
-                  <input
-                    className="form-input"
-                    type="number"
-                    step="0.01"
-                    value={landingVoltage}
-                    onChange={(e) => setLandingVoltage(e.target.value)}
-                    style={fieldErrorStyle('landingVoltage')}
-                    placeholder="e.g. 11.1"
-                    required
-                  />
-                </div>
-              </div>
-            </section>
-
-            <section className="form-section">
-              <h3 className="form-section-title">Wind Telemetry</h3>
-              <div className="form-grid-2">
-                <div className="form-group">
-                  <label>Wind Speed</label>
-                  <div className="wind-speed-input-group">
-                    <input
-                      className="form-input"
-                      type="number"
-                      value={windValue}
-                      onChange={(e) => setWindValue(e.target.value)}
-                      disabled={isCalm}
-                      style={fieldErrorStyle('wind')}
-                      placeholder="Value"
-                    />
-                    <select
-                      className="form-select"
-                      value={windUnit}
-                      onChange={(e) => setWindUnit(e.target.value)}
-                      disabled={isCalm}
-                    >
-                      {windUnitList.map((unit) => (
-                        <option key={unit} value={unit}>
-                          {unit}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label>Wind Direction</label>
-                  <select
-                    className="form-select"
-                    value={windDirection}
-                    onChange={(e) => setWindDirection(e.target.value)}
+                    value={windValue}
+                    onChange={(e) => setWindValue(e.target.value)}
                     disabled={isCalm}
-                    style={fieldErrorStyle('windDirection')}
-                    required={!isCalm}
+                    style={fieldErrorStyle('wind')}
+                    placeholder="Value"
+                  />
+                  <select
+                    className="form-select"
+                    value={windUnit}
+                    onChange={(e) => setWindUnit(e.target.value)}
+                    disabled={isCalm}
                   >
-                    <option value="" disabled>
-                      Select Direction
-                    </option>
-                    {isCalm ? (
-                      <option value="None (Calm)">None (Calm)</option>
-                    ) : (
-                      windDirectionList.map((dir) => (
-                        <option key={dir} value={dir}>
-                          {dir}
-                        </option>
-                      ))
-                    )}
+                    {windUnitList.map((unit) => (
+                      <option key={unit} value={unit}>
+                        {unit}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
 
               <label className="calm-toggle">
                 <input type="checkbox" checked={isCalm} onChange={handleCalmToggle} />
-                <span>No Wind (Calm)</span>
+                No Wind (Calm)
               </label>
-            </section>
 
-            <section className="form-section">
-              <h3 className="form-section-title">Additional Notes</h3>
               <div className="form-group">
-                <label>Description</label>
-                <textarea
-                  className="form-textarea"
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Flight observations, trim notes, or maintenance remarks..."
-                />
+                <label>Wind Direction :</label>
+                <select
+                  className="form-select"
+                  value={windDirection}
+                  onChange={(e) => setWindDirection(e.target.value)}
+                  disabled={isCalm}
+                  style={fieldErrorStyle('windDirection')}
+                  required={!isCalm}
+                >
+                  <option value="" disabled>
+                    Select Direction
+                  </option>
+                  {isCalm ? (
+                    <option value="None (Calm)">None (Calm)</option>
+                  ) : (
+                    windDirectionList.map((dir) => (
+                      <option key={dir} value={dir}>
+                        {dir}
+                      </option>
+                    ))
+                  )}
+                </select>
               </div>
-            </section>
+            </div>
+
+            <div className="form-group">
+              <label>Description :</label>
+              <textarea
+                className="form-textarea"
+                rows="3"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="description..."
+              />
+            </div>
           </>
         )}
 
+        <button
+          className="btn-pill-primary"
+          type="submit"
+          disabled={isLoading}
+          style={{ width: '100%', padding: '11px 20px' }}
+        >
+          {isLoading
+            ? 'Uploading...'
+            : formType === 'Brief'
+            ? 'Send Pre-Flight Brief'
+            : 'Add Post-Flight Log'}
+        </button>
         {error && <div className="error">{error}</div>}
-
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button className="btn-primary" type="submit" disabled={isLoading} style={{ padding: '10px 20px' }}>
-            {isLoading
-              ? 'Uploading...'
-              : formType === 'Brief'
-              ? 'Send Pre-Flight Brief'
-              : 'Add Post-Flight Log'}
-          </button>
-        </div>
       </form>
     </div>
   );

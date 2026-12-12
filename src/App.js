@@ -11,58 +11,25 @@ import { useAuthContext } from './hooks/useAuthContext';
 function App() {
   const { user } = useAuthContext();
 
-  if (!user) {
-    return (
-      <BrowserRouter>
-        <div className="auth-shell">
-          <Navbar />
-          <main className="auth-main">
-            <section className="auth-info">
-              <span className="auth-kicker">AeroClub NITTE // Operations</span>
-              <h1 className="auth-heading">
-                Flight telemetry &amp; <span>operations portal.</span>
-              </h1>
-              <p className="auth-desc">
-                Record pre-flight briefs, log post-flight battery and wind telemetry, and monitor
-                fleet readiness across Fixed-Wing and Multirotor sorties.
-              </p>
-            </section>
-
-            <section>
-              <Routes>
-                <Route path="/login" element={<Login />} />
-                <Route path="/signup" element={<Signup />} />
-                <Route path="*" element={<Navigate to="/login" replace />} />
-              </Routes>
-            </section>
-          </main>
-          <footer className="auth-footer">
-            <span>AEROCLUB NITTE PILOT PORTAL</span>
-            <span>We not only navigate skies, we also navigate dreams</span>
-          </footer>
-        </div>
-      </BrowserRouter>
-    );
-  }
-
   return (
-    <BrowserRouter>
-      <div className="app-shell">
-        <div className="main-stage">
-          <Navbar />
-          <main className="pages">
-            <Routes>
-              <Route path="/" element={<Form />} />
-              <Route path="/home" element={<Home />} />
-              <Route path="/form" element={<Form />} />
-              <Route path="/history" element={<History />} />
-              <Route path="/login" element={<Navigate to="/" replace />} />
-              <Route path="/signup" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
-        </div>
-      </div>
-    </BrowserRouter>
+    <div className="app-layout">
+      <BrowserRouter>
+        <Navbar />
+        <main className="pages">
+          <Routes>
+            {/* If logged in, go to Form. Otherwise, go to Login */}
+            <Route path="/" element={user ? <Form /> : <Navigate to="/login" replace />} />
+            <Route path="/home" element={user ? <Home /> : <Navigate to="/login" replace />} />
+            <Route path="/form" element={user ? <Form /> : <Navigate to="/login" replace />} />
+            <Route path="/history" element={user ? <History /> : <Navigate to="/login" replace />} />
+
+            {/* Auth routes */}
+            <Route path="/login" element={!user ? <Login /> : <Navigate to="/" replace />} />
+            <Route path="/signup" element={!user ? <Signup /> : <Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </BrowserRouter>
+    </div>
   );
 }
 

@@ -91,17 +91,14 @@ const FlightLogDetails = ({ flightlogs }) => {
 
   return (
     <>
-      <article className="log-record-card">
-        <div className="log-record-head">
-          <div className="log-record-identity">
-            <span className="log-flight-num">#{flightlogs.flightNumber}</span>
-            <h4 className="log-pilot-title">{flightlogs.pilot}</h4>
-            <span className="status-badge tone-info">
-              {flightlogs.aircraftCategory || 'Fixed-Wing'}
-            </span>
+      <article className="flight-log-details">
+        <div className="log-card-header">
+          <div className="log-card-identity">
+            <h4>Pilot : {flightlogs.pilot}</h4>
+            <span className="flight-num-chip">Flight #{flightlogs.flightNumber}</span>
           </div>
 
-          <div className="log-record-actions">
+          <div className="log-card-actions">
             <StatusBadge status={flightlogs.flightStatus} />
             <button
               type="button"
@@ -117,50 +114,53 @@ const FlightLogDetails = ({ flightlogs }) => {
 
         <div className="log-telemetry-grid">
           <div className="telemetry-cell">
-            <span className="telemetry-cell-label">Co-Pilot</span>
-            <span className="telemetry-cell-val">{flightlogs.coPilot}</span>
+            <span className="telemetry-label">Co-Pilot</span>
+            <span className="telemetry-value">{flightlogs.coPilot}</span>
           </div>
           <div className="telemetry-cell">
-            <span className="telemetry-cell-label">Duration</span>
-            <span className="telemetry-cell-val">
-              {flightlogs.min}m {flightlogs.sec}s
+            <span className="telemetry-label">Time</span>
+            <span className="telemetry-value">
+              {flightlogs.min}min {flightlogs.sec}sec
             </span>
           </div>
           <div className="telemetry-cell">
-            <span className="telemetry-cell-label">Battery</span>
-            <span className="telemetry-cell-val">{flightlogs.batteryNumber}</span>
+            <span className="telemetry-label">Battery Number</span>
+            <span className="telemetry-value">{flightlogs.batteryNumber}</span>
           </div>
           <div className="telemetry-cell">
-            <span className="telemetry-cell-label">Voltage (TO / LND)</span>
-            <span className="telemetry-cell-val">
-              {flightlogs.takeOffVoltage}V / {flightlogs.landingVoltage}V
-            </span>
+            <span className="telemetry-label">Takeoff Voltage</span>
+            <span className="telemetry-value">{flightlogs.takeOffVoltage}</span>
           </div>
           <div className="telemetry-cell">
-            <span className="telemetry-cell-label">Wind Speed</span>
-            <span className="telemetry-cell-val">
-              {flightlogs.wind} {flightlogs.windUnit || 'm/s'}
-            </span>
+            <span className="telemetry-label">Landing Voltage</span>
+            <span className="telemetry-value">{flightlogs.landingVoltage}</span>
           </div>
           <div className="telemetry-cell">
-            <span className="telemetry-cell-label">Wind Direction</span>
-            <span className="telemetry-cell-val">{flightlogs.windDirection}</span>
+            <span className="telemetry-label">Wind</span>
+            <span className="telemetry-value">{flightlogs.wind}</span>
+          </div>
+          <div className="telemetry-cell">
+            <span className="telemetry-label">Wind Direction</span>
+            <span className="telemetry-value">{flightlogs.windDirection}</span>
           </div>
         </div>
 
-        <p className="log-description-row">
-          <strong style={{ color: 'var(--text-primary)', fontWeight: 500 }}>Notes: </strong>
+        <p className="log-notes">
+          <strong>Description: </strong>
           {flightlogs.description}
         </p>
 
         <div className="log-timestamps">
           <span>
-            Created: {format(new Date(flightlogs.createdAt), 'dd/MM/yyyy hh:mm aa')} (
+            <strong>Created: </strong>
+            {format(new Date(flightlogs.createdAt), 'dd/MM/yyyy hh:mm aa ')} (
             {formatDistanceToNow(new Date(flightlogs.createdAt), { addSuffix: true })})
           </span>
+
           {flightlogs.createdAt !== flightlogs.updatedAt && (
             <span>
-              Modified: {format(new Date(flightlogs.updatedAt), 'dd/MM/yyyy hh:mm aa')} (
+              <strong>Modified: </strong>
+              {format(new Date(flightlogs.updatedAt), 'dd/MM/yyyy hh:mm aa ')} (
               {formatDistanceToNow(new Date(flightlogs.updatedAt), { addSuffix: true })})
             </span>
           )}
@@ -170,31 +170,38 @@ const FlightLogDetails = ({ flightlogs }) => {
       <Modal
         isOpen={isEditing}
         onClose={() => setIsEditing(false)}
-        title={`Edit Sortie #${flightlogs.flightNumber}`}
+        title="Edit Flight Log"
       >
-        <form onSubmit={handleUpdate} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <form onSubmit={handleUpdate} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="form-grid-2">
             <div className="form-group">
-              <label>Pilot Name</label>
+              <label>Pilot Name:</label>
               <input type="text" name="pilot" value={editForm.pilot} onChange={handleChange} />
             </div>
             <div className="form-group">
-              <label>Co-Pilot Name</label>
+              <label>Co-Pilot Name:</label>
               <input type="text" name="coPilot" value={editForm.coPilot} onChange={handleChange} />
+            </div>
+          </div>
+
+          <div className="time-row">
+            <div className="time-column">
+              <div className="form-group">
+                <label>min:</label>
+                <input type="number" name="min" value={editForm.min} onChange={handleChange} />
+              </div>
+            </div>
+            <div className="time-column">
+              <div className="form-group">
+                <label>sec:</label>
+                <input type="number" name="sec" value={editForm.sec} onChange={handleChange} />
+              </div>
             </div>
           </div>
 
           <div className="form-grid-3">
             <div className="form-group">
-              <label>Minutes</label>
-              <input type="number" name="min" value={editForm.min} onChange={handleChange} />
-            </div>
-            <div className="form-group">
-              <label>Seconds</label>
-              <input type="number" name="sec" value={editForm.sec} onChange={handleChange} />
-            </div>
-            <div className="form-group">
-              <label>Battery Number</label>
+              <label>Battery Number:</label>
               <input
                 type="text"
                 name="batteryNumber"
@@ -202,11 +209,8 @@ const FlightLogDetails = ({ flightlogs }) => {
                 onChange={handleChange}
               />
             </div>
-          </div>
-
-          <div className="form-grid-2">
             <div className="form-group">
-              <label>TakeOff Voltage</label>
+              <label>TakeOff Voltage:</label>
               <input
                 type="number"
                 step="0.01"
@@ -216,7 +220,7 @@ const FlightLogDetails = ({ flightlogs }) => {
               />
             </div>
             <div className="form-group">
-              <label>Landing Voltage</label>
+              <label>Landing Voltage:</label>
               <input
                 type="number"
                 step="0.01"
@@ -229,11 +233,11 @@ const FlightLogDetails = ({ flightlogs }) => {
 
           <div className="form-grid-2">
             <div className="form-group">
-              <label>Wind</label>
+              <label>Wind:</label>
               <input type="number" name="wind" value={editForm.wind} onChange={handleChange} />
             </div>
             <div className="form-group">
-              <label>Wind Direction</label>
+              <label>Wind Direction:</label>
               <input
                 type="text"
                 name="windDirection"
@@ -244,7 +248,7 @@ const FlightLogDetails = ({ flightlogs }) => {
           </div>
 
           <div className="form-group">
-            <label>Description</label>
+            <label>Description:</label>
             <textarea
               rows={3}
               name="description"
@@ -258,12 +262,12 @@ const FlightLogDetails = ({ flightlogs }) => {
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-pill-ghost"
               onClick={() => setIsEditing(false)}
             >
               Cancel
             </button>
-            <button className="btn-primary" type="submit" disabled={isSaving}>
+            <button className="btn-pill-primary" type="submit" disabled={isSaving}>
               {isSaving ? 'Saving...' : 'Save Changes'}
             </button>
           </div>

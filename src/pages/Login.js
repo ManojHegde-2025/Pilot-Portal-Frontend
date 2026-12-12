@@ -12,39 +12,48 @@ const Login = () => {
   };
 
   return (
-    <form className="auth-card" onSubmit={handleSubmit}>
-      <div>
-        <h3>Pilot Login</h3>
-        <p className="auth-card-sub">Sign in with your AeroClub NITTE account.</p>
+    <div className="auth-page-wrap">
+      <div className="auth-club-header">
+        <span className="eyebrow-caption">AEROCLUB NITTE</span>
+        <p className="club-motto">We not only navigate skies, we also navigate dreams</p>
       </div>
 
-      <div className="form-group">
-        <label>Email</label>
-        <input
-          type="email"
-          onChange={(e) => setEmail(e.target.value)}
-          value={email}
-          placeholder="pilot@aeroclubnitte.in"
-          autoComplete="email"
-        />
-      </div>
+      <form className="login" onSubmit={handleSubmit}>
+        <h3>Login</h3>
+        <p className="form-subtitle">Access your AeroClub NITTE Pilot Portal account.</p>
 
-      <div className="form-group">
-        <label>Password</label>
-        <input
-          type="password"
-          onChange={(e) => setPassword(e.target.value)}
-          value={password}
-          placeholder="Enter your password"
-          autoComplete="current-password"
-        />
-      </div>
+        <div className="form-group">
+          <label>Email:</label>
+          <input
+            type="email"
+            onChange={(e) => setEmail(e.target.value)}
+            value={email}
+            placeholder="pilot@aeroclubnitte.in"
+            autoComplete="email"
+          />
+        </div>
 
-      <button disabled={isLoading} className="btn-primary" style={{ width: '100%', padding: '10px 16px' }}>
-        {isLoading ? 'Authenticating...' : 'Login'}
-      </button>
-      {error && <div className="error">{error}</div>}
-    </form>
+        <div className="form-group">
+          <label>Password:</label>
+          <input
+            type="password"
+            onChange={(e) => setPassword(e.target.value)}
+            value={password}
+            placeholder="Enter your password"
+            autoComplete="current-password"
+          />
+        </div>
+
+        <button
+          disabled={isLoading}
+          className="btn-pill-primary"
+          style={{ width: '100%', padding: '11px 20px' }}
+        >
+          {isLoading ? 'Logging in...' : 'Login'}
+        </button>
+        {error && <div className="error">{error}</div>}
+      </form>
+    </div>
   );
 };
 
