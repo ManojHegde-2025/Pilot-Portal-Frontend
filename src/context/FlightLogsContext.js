@@ -9,19 +9,26 @@ export const flightLogsReducer = (state,action) =>{
                 flightLogs: action.payload
             }
         case 'CREATE_FLIGHTLOG':
-            return{
-                flightLogs: [action.payload, ...state.flightLogs]
+            return {
+                flightLogs: [
+                    action.payload,
+                    ...(Array.isArray(state.flightLogs) ? state.flightLogs : [])
+                ]
             }
-            case 'DELETE_FLIGHTLOG':
-                return{
-                    flightLogs: state.flightLogs.filter((each) => each._id !== action.payload._id)
-                }
-            case 'UPDATE_FLIGHTLOG':
-                return {
-                flightLogs: state.flightLogs.map((log) => 
-                // If the ID matches, replace it with the newly edited log. Otherwise, keep the old log.
-                log._id === action.payload._id ? action.payload : log
-                )
+        case 'DELETE_FLIGHTLOG':
+            return {
+                flightLogs: Array.isArray(state.flightLogs)
+                    ? state.flightLogs.filter((each) => each._id !== action.payload._id)
+                    : state.flightLogs
+            }
+        case 'UPDATE_FLIGHTLOG':
+            return {
+                flightLogs: Array.isArray(state.flightLogs)
+                    ? state.flightLogs.map((log) =>
+                        // If the ID matches, replace it with the newly edited log. Otherwise, keep the old log.
+                        log._id === action.payload._id ? action.payload : log
+                    )
+                    : state.flightLogs
             }
         default:
             return state;
