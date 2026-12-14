@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useFlightLogsContext } from '../hooks/UseFlightLogsContext';
 import { useAuthContext } from '../hooks/useAuthContext';
 import { useToast } from '../context/ToastContext';
@@ -80,6 +80,37 @@ const FlightLogForm = () => {
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
   const [emptyFields, setEmptyFields] = useState([]);
+  const isSubmittingRef = useRef(false);
+
+  const openWhatsAppTab = () => {
+    const tab = window.open('', '_blank');
+    if (tab) {
+      tab.opener = null;
+    }
+    return tab;
+  };
+
+  const closeWhatsAppTab = (tab) => {
+    if (tab && !tab.closed) {
+      tab.close();
+    }
+  };
+
+  const redirectWhatsAppTab = (tab, message, successToast) => {
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedMessage}`;
+
+    if (tab && !tab.closed) {
+      tab.location.href = whatsappUrl;
+      showToast(successToast);
+    } else {
+      showToast({
+        type: 'info',
+        title: successToast.title,
+        message: 'Saved, but the browser blocked opening WhatsApp. Please allow popups for this site.',
+      });
+    }
+  };
 
   const fieldErrorStyle = (fieldName) =>
     emptyFields.includes(fieldName) ? { borderColor: 'var(--status-danger)' } : undefined;
@@ -99,6 +130,10 @@ const FlightLogForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (isLoading || isSubmittingRef.current) {
+      return;
+    }
+
     if (!user) {
       const msg = 'user must be logged in!';
       setError(msg);
@@ -106,9 +141,12 @@ const FlightLogForm = () => {
       return;
     }
 
+    isSubmittingRef.current = true;
+    setIsLoading(true);
+    setError('');
+    const whatsappWindow = openWhatsAppTab();
+
     if (formType === 'Brief') {
-      setIsLoading(true);
-      setError('');
       const briefData = { pilot, flightNumber, description, members };
 
       try {
@@ -123,26 +161,15 @@ const FlightLogForm = () => {
         const json = await response.json();
 
         if (!response.ok) {
+          closeWhatsAppTab(whatsappWindow);
           const msg = json.error || 'Could not submit Pre-Flight Brief.';
           setError(msg);
           setEmptyFields(json.emptyFields || []);
           setIsLoading(false);
+          isSubmittingRef.current = false;
           showToast({ type: 'error', title: 'Brief Submission Failed', message: msg });
           return;
         }
-
-        setFlightNumber('');
-        setMembers('');
-        setDescription('');
-        setPilot('');
-        setError(null);
-        setEmptyFields([]);
-        setIsLoading(false);
-        showToast({
-          type: 'success',
-          title: 'Pre-Flight Brief Saved',
-          message: 'Opening WhatsApp to share brief...',
-        });
 
         const dateString = new Date().toLocaleDateString('en-GB', {
           day: 'numeric',
@@ -159,19 +186,30 @@ const FlightLogForm = () => {
           `*Flight ${flightNumber}:* ${description}\n` +
           `*Members:* ${members}`;
 
-        const encodedMessage = encodeURIComponent(briefWaMessage);
-        window.location.href = `https://api.whatsapp.com/send?text=${encodedMessage}`;
+        setFlightNumber('');
+        setMembers('');
+        setDescription('');
+        setPilot('');
+        setError(null);
+        setEmptyFields([]);
+        setIsLoading(false);
+        isSubmittingRef.current = false;
+
+        redirectWhatsAppTab(whatsappWindow, briefWaMessage, {
+          type: 'success',
+          title: 'Pre-Flight Brief Saved',
+          message: 'Opening WhatsApp to share brief...',
+        });
       } catch {
+        closeWhatsAppTab(whatsappWindow);
         const msg = 'Could not connect to the server.';
         setError(msg);
         setIsLoading(false);
+        isSubmittingRef.current = false;
         showToast({ type: 'error', title: 'Network Error', message: msg });
       }
       return;
     }
-
-    setIsLoading(true);
-    setError('');
 
     const flightlogs = {
       aircraftCategory,
@@ -202,18 +240,14 @@ const FlightLogForm = () => {
       const json = await response.json();
 
       if (!response.ok) {
+        closeWhatsAppTab(whatsappWindow);
         const msg = json.error || 'Could not submit Flight Log.';
         setError(msg);
         setEmptyFields(json.emptyFields || []);
         setIsLoading(false);
+        isSubmittingRef.current = false;
         showToast({ type: 'error', title: 'Flight Log Failed', message: msg });
       } else {
-        showToast({
-          type: 'success',
-          title: 'Flight Log Saved',
-          message: `Sortie #${flightNumber} logged. Opening WhatsApp...`,
-        });
-
         const waMessage =
           `*Flight Number:* ${flightNumber}\n` +
           `*Flight Status:* ${flightStatus}\n` +
@@ -227,8 +261,7 @@ const FlightLogForm = () => {
           `*Wind Direction:* ${isCalm ? 'N/A' : windDirection}\n` +
           `*Description:* ${description || 'No additional notes'}`;
 
-        const encodedMessage = encodeURIComponent(waMessage);
-        window.location.href = `https://api.whatsapp.com/send?text=${encodedMessage}`;
+        const loggedFlightNumber = flightNumber;
 
         setError(null);
         setAircraftCategory('Fixed-Wing');
@@ -248,12 +281,21 @@ const FlightLogForm = () => {
         setDescription('');
         setEmptyFields([]);
         setIsLoading(false);
+        isSubmittingRef.current = false;
         dispatch({ type: 'CREATE_FLIGHTLOG', payload: json });
+
+        redirectWhatsAppTab(whatsappWindow, waMessage, {
+          type: 'success',
+          title: 'Flight Log Saved',
+          message: `Sortie #${loggedFlightNumber} logged. Opening WhatsApp...`,
+        });
       }
     } catch {
+      closeWhatsAppTab(whatsappWindow);
       const msg = 'Could not connect to the server.';
       setError(msg);
       setIsLoading(false);
+      isSubmittingRef.current = false;
       showToast({ type: 'error', title: 'Network Error', message: msg });
     }
   };
