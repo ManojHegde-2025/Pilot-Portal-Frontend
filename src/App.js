@@ -9,6 +9,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import Account from './pages/Account';
 import Form from './components/FlightLogForm';
 import History from './pages/History';
+import PilotStats from './pages/PilotStats';
 import ToastContainer from './components/ToastContainer';
 import { useAuthContext } from './hooks/useAuthContext';
 import { API_BASE_URL } from './utils/api';
@@ -50,6 +51,7 @@ function App() {
             <Route path="/home" element={user ? <Home /> : <Navigate to="/login" replace />} />
             <Route path="/form" element={user ? <Form /> : <Navigate to="/login" replace />} />
             <Route path="/history" element={user ? <History /> : <Navigate to="/login" replace />} />
+            <Route path="/pilot-stats" element={user ? <PilotStats /> : <Navigate to="/login" replace />} />
             <Route path="/account" element={user ? <Account /> : <Navigate to="/login" replace />} />
 
             {/* Auth routes */}
