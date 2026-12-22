@@ -237,7 +237,7 @@ const PilotStats = () => {
         <div className="page-intro">
           <span className="eyebrow-caption">
             <span className="eyebrow-dot" aria-hidden="true" />
-            Telemetry &amp; Rankings
+            Flight stats
           </span>
           <h2>
             Pilot <span className="heading-accent">Statistics</span>
