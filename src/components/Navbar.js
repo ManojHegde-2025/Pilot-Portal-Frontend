@@ -112,6 +112,12 @@ const Navbar = () => {
               >
                 History
               </NavLink>
+              <NavLink
+                to="/pilot-stats"
+                className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+              >
+                Pilot Stats
+              </NavLink>
             </nav>
           )}
 
@@ -267,6 +273,15 @@ const Navbar = () => {
                 }
               >
                 History
+              </NavLink>
+              <NavLink
+                to="/pilot-stats"
+                onClick={closeMenu}
+                className={({ isActive }) =>
+                  `mobile-drawer-link ${isActive ? "active" : ""}`
+                }
+              >
+                Pilot Stats
               </NavLink>
               <NavLink
                 to="/account"
